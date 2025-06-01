@@ -1,5 +1,4 @@
 OUTPUT_ARCH(i386)
-OUTPUT_FORMAT(binary)
 
 PAGE_SIZE = 1 << 12;
 
@@ -17,7 +16,7 @@ SECTIONS
 {
   STAGE1 : AT(0x0000)
   {
-    */*.o(.mbr)
+    */*(.mbr)
     . = 510;
     BYTE(0x55)
     BYTE(0xAA)
@@ -25,17 +24,17 @@ SECTIONS
 
   STAGE2 : AT(LOADADDR(STAGE1) + SIZEOF(STAGE1))
   {
-    */*.o(.text)
-    */*.o(.rodata*)
-    */*.o(.data)
+    */*(.text)
+    */*(.rodata*)
+    */*(.data)
   } >STAGE2_VMA
 
   .data : AT(LOADADDR(STAGE2) + SIZEOF(STAGE2))
   {
   } >STAGE2_VMA
 
-  .bss : 
+  .bss :
   {
-    */*.o(.bss)
+    */*(.bss)
   } >BOOT_DATA
 }

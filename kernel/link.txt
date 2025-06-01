@@ -1,5 +1,4 @@
 OUTPUT_ARCH(i386)
-OUTPUT_FORMAT(binary)
 
 PAGE_SIZE = 1 << 12;
 
@@ -13,7 +12,7 @@ SECTIONS
 {
   KERNEL : AT(0x0000)
   {
-    */entry.s.o(.text)
+    */entry.s*(.text)
     */*(.text)
     */*(.data)
     */*(.rodata*)
