@@ -226,7 +226,7 @@ void hard_reset(void) {
 }
 
 int core_init(void) {
-    core_con = std_con;
+    core_con = &serial_con;
     return core_con->init();
 }
 

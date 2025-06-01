@@ -36,6 +36,10 @@ int os_init(void) {
     core_init();
     printk("Core functions initialized.\n");
 
+	printk("Initializing VGA console...");
+	vga_con.init();
+	printk("done.\n");
+
     printk("Initializing PIC...");
     pic_init();
     printk("done.\n");

@@ -66,6 +66,7 @@ list(APPEND KERNEL_SRC
 	kernel/drivers/graphics.c
 	kernel/drivers/ps2_keyboard.c
 	kernel/drivers/tty.c
+	kernel/drivers/serial_console.c
 	kernel/drivers/bios_speaker.c
 	kernel/syscall.s
 	kernel/sched/sched.c

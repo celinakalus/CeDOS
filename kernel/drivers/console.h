@@ -48,6 +48,9 @@ typedef struct {
 //! VGA console driver (default driver)
 extern CON_DRIVER vga_con;
 
+//! Serial driver for COM1
+extern CON_DRIVER serial_con;
+
 extern CON_DRIVER *std_con;
 
 #endif

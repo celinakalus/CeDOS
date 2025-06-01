@@ -1,3 +1,4 @@
+#include "console.h"
 #include "file.h"
 #include "drivers/tty.h"
 
@@ -56,6 +57,6 @@ int tty_read(int fd, char *buffer, uint32_t size) {
 }
 
 int tty_write(int fd, char *buffer, uint32_t size) {
-    std_con->write_n(buffer, size);
+    vga_con.write_n(buffer, size);
     return size;
 }
