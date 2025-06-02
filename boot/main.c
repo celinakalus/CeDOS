@@ -73,6 +73,7 @@ int load_kernel() {
         if (i <= 0) { return -1; }
 
         if (!(strcmp(buffer, "kernel.bin"))) { break; }
+        if (!(strcmp(buffer, "KERNEL.BIN"))) { break; }
     }
 
     // copy all clusters

@@ -68,7 +68,7 @@ int FAT_openat(file_t *root, file_t *handle, const char *fname, int flags) {
         i = FAT12_root_dir_next(fat_desc, i, buffer, &first_cluster, &file_size);
         if (i <= 0) { return -1; }
 
-        if (strcmp(buffer, fname) == 0) {
+        if (sstrcmp(buffer, fname) == 0) {
             // file found
             handle->pos = 0;
             handle->size = file_size;

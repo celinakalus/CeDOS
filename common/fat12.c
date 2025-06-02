@@ -152,12 +152,19 @@ int FAT12_root_dir_next(FAT12_descriptor_t *fat, int index, char *fname_buffer, 
 
         // if no VFAT LFN exists, use DOS name
         if (fname_buffer[0] == 0) {
-            memcpy(fname_buffer, dir_entry.name, 8);
-            fname_buffer[8] = '.';
-            memcpy(fname_buffer + 9, dir_entry.ext, 3);
-            fname_buffer[12] = 0;
+			size_t fname_len = strrstrip(fname_buffer,
+					dir_entry.name, sizeof(dir_entry.name));
+
+			if (WHITESPACE(dir_entry.ext[0])) {
+				goto ret_index;
+			}
+
+            fname_buffer[fname_len++] = '.';
+			fname_len += strrstrip(fname_buffer + fname_len,
+					dir_entry.ext, sizeof(dir_entry.ext));
         }
 
+ret_index:
         return index + 1;
     }
 }
