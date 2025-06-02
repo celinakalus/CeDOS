@@ -14,6 +14,9 @@ function(cedos_mapfile target_elf)
 	target_link_options(${target_elf} PRIVATE
 		LINKER:-Map=${CMAKE_BINARY_DIR}/${target_map}
 	)
+	add_custom_target(${target_map} ALL
+		DEPENDS ${target_map}
+	)
 endfunction()
 
 function(cedos_print_usage target_elf)
@@ -24,10 +27,9 @@ endfunction()
 
 function(cedos_strip_binary target_elf)
 	string(REPLACE ".elf" ".bin" target_bin ${target_elf})
-	add_custom_command(
-		TARGET ${target_elf} POST_BUILD
+	add_custom_target(${target_bin} ALL
+		DEPENDS ${target_elf}
 		COMMAND ${CMAKE_OBJCOPY} -O binary ${target_elf} ${target_bin}
-		COMMENT "Stripping ${target_elf} into raw binary ${target_bin}"
 	)
 endfunction()
 
@@ -178,3 +180,13 @@ foreach(SHELL_APP IN LISTS SHELL_APPS)
 		LINKER:-Map=${CMAKE_BINARY_DIR}/${SHELL_APP}.map
 	)
 endforeach()
+
+# image
+add_custom_target(
+	cedos.img ALL
+	DEPENDS kernel.bin boot.bin ${SHELL_APPS}
+	COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/input
+	COMMAND cp kernel.bin ${SHELL_APPS} ${CMAKE_BINARY_DIR}/root
+	COMMAND cp boot.bin ${CMAKE_BINARY_DIR}/input
+	COMMAND genimage --config ${CMAKE_SOURCE_DIR}/image.conf
+)
