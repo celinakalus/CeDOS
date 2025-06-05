@@ -1,5 +1,6 @@
 build*
 log/*
+logs/*
 docs/*
 *.img
 *.o
@@ -7,4 +8,5 @@ docs/*
 img-contents/*
 *.png
 
+.env
 .vscode
