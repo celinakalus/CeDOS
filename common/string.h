@@ -8,6 +8,8 @@
 
 #define NULL ((void*)0)
 
+#define WHITESPACE(c) ((c) == ' ' || (c) == '\t')
+
 /*!
  * Unsigned integral type.
  */
@@ -36,5 +38,7 @@ unsigned int strlen (const char *str);
 char *strcpy(char *destination, const char *source);
 int strcmp(const char *str1, const char *str2);
 const char * strchr ( const char * str, int character );
+size_t strlstrip(char *, const char *, size_t);
+size_t strrstrip(char *, const char *, size_t);
 
 #endif

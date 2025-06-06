@@ -1,5 +1,6 @@
-#include "string.h"
 #include <stdint.h>
+
+#include "string.h"
 
 void *memcpy (void *destination, const void *source, size_t num) {
     if (destination >= source) {
@@ -67,4 +68,56 @@ const char * strchr ( const char * str, int character ) {
 
         i++;
     }
+}
+
+/**
+ * Creates a copy of the string @p src into buffer @p dest with whitespace
+ * stripped from the left side. Truncates the string if the buffer is too small.
+ *
+ * @param src Source string to be copied
+ * @param dest Destination buffer to copy the stripped string into
+ * @param bufflen Length of buffer dest
+ *
+ * @return Length of the resulting string
+ */
+size_t strlstrip(char *dest, const char *src, size_t bufflen) {
+	/* skip whitespace at the start */
+	while (WHITESPACE(*src)) {
+		src++;
+	}
+
+	/* copy until string stops */
+	size_t i = 0;
+	for (; src[i] != 0 && i < bufflen; i++) {
+		dest[i] = src[i];
+	}
+
+	dest[i] = 0;
+	return i;
+}
+
+/**
+ * Creates a copy of the string @p src into buffer @p dest with whitespace
+ * stripped from the right side.
+ *
+ * @param src Source string to be copied
+ * @param dest Destination buffer to copy the stripped string into
+ * @param srclen Length of the original string
+ *
+ * @return Length of the resulting string
+ */
+size_t strrstrip(char *dest, const char *src, size_t srclen) {
+	/* skip whitespace at the end */
+	while (srclen > 0 && WHITESPACE(src[srclen - 1])) {
+		srclen--;
+	}
+
+	/* copy until string stops */
+	size_t i = 0;
+	for (; src[i] != 0 && i < srclen; i++) {
+		dest[i] = src[i];
+	}
+
+	dest[i] = 0;
+	return i;
 }
