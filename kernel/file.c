@@ -88,7 +88,7 @@ int file_openat(int fd, const char *fname, int flags) {
     return new_fd;
 }
 
-int file_read(int fd, char *buffer, uint32_t size) {
+ssize_t file_read(int fd, char *buffer, size_t size) {
     if (fd < 0) { return 0; }
 
     file_t *file = get_process_local_file(fd);
@@ -98,14 +98,14 @@ int file_read(int fd, char *buffer, uint32_t size) {
     return file->fops->read(file, buffer, size);
 }
 
-int file_write(int fd, char *buffer, uint32_t size) {
+ssize_t file_write(int fd, char *buffer, size_t size) {
     if (fd < 0) { return 0; }
 
     file_t *file = get_process_local_file(fd);
 
     if (file->fops->write == NULL) { return -1; }
 
-    file->fops->write(file, buffer, size);
+    return file->fops->write(file, buffer, size);
 }
 
 int file_dir_next(int fd, int index, char *fname_buffer) {

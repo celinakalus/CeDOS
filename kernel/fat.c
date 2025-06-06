@@ -79,11 +79,10 @@ int FAT_openat(file_t *root, file_t *handle, const char *fname, int flags) {
     }
 }
 
-uint32_t FAT_read(file_t *file, uint8_t *buffer, uint32_t count) {
+ssize_t FAT_read(file_t *file, char *buffer, size_t count) {
     uint16_t cluster = file->fat_cluster;
     fpos_t offset = file->pos;
-    size_t file_size = file->size;
-    uint32_t size = 0;
+    size_t file_size = file->size, size = 0;
 
     if (offset + count > file_size) {
         count = file_size - offset;

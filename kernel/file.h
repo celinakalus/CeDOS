@@ -29,8 +29,8 @@ struct file {
 struct file_operations {
     int (*open)(const char *pathname, int flags);
     int (*openat)(file_t *root, file_t *handle, const char *fname, int flags);
-    int (*read)(file_t *file, char *buffer, uint32_t size);
-    int (*write)(file_t *file, char *buffer, uint32_t size);
+    ssize_t (*read)(file_t *file, char *buffer, size_t size);
+    ssize_t (*write)(file_t *file, char *buffer, size_t size);
     int (*dir_next)(file_t *file, int index, char *fname_buffer);
     off_t (*lseek)(file_t *file, off_t offset, int whence);
     off_t (*tell)(file_t *file);
@@ -39,10 +39,10 @@ struct file_operations {
 int file_init();
 int file_open(const char *pathname, int flags);
 int file_openat(int fd, const char *fname, int flags);
-int file_read(int fd, char *buffer, uint32_t size);
+ssize_t file_read(int fd, char *buffer, size_t size);
+ssize_t file_write(int fd, char *buffer, size_t size);
+int file_dir_next(int fd, int index, char *fname_buffer);
 off_t file_lseek(int fd, off_t offset, int whence);
 off_t file_tell(int fd);
-int file_write(int fd, char *buffer, uint32_t size);
-int file_dir_next(int fd, int index, char *fname_buffer);
 
 #endif

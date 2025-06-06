@@ -18,6 +18,7 @@
  * Unsigned integral type.
  */
 typedef uint32_t size_t;
+typedef int64_t ssize_t;
 
 /*!
  * Copies a block of memory.
