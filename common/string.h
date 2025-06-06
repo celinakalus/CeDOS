@@ -9,6 +9,10 @@
 #define NULL ((void*)0)
 
 #define WHITESPACE(c) ((c) == ' ' || (c) == '\t')
+#define IS_UPPER(c) ((c) >= 'A' && (c) <= 'Z')
+#define IS_LOWER(c) ((c) >= 'a' && (c) <= 'z')
+#define TO_UPPER(c) (IS_LOWER(c) ? (c) - 'a' + 'A' : c)
+#define TO_LOWER(c) (IS_UPPER(c) ? (c) - 'A' + 'a' : c)
 
 /*!
  * Unsigned integral type.
@@ -34,10 +38,11 @@ void *memcpy (void *destination, const void *source, size_t num);
  */
 void *memset (void *ptr, int value, size_t num);
 
-unsigned int strlen (const char *str);
-char *strcpy(char *destination, const char *source);
-int strcmp(const char *str1, const char *str2);
-const char * strchr ( const char * str, int character );
+unsigned int strlen(const char *);
+char *strcpy(char *, const char *);
+int strcmp(const char *, const char *);
+int sstrcmp(const char *, const char *);
+const char *strchr (const char *, int);
 size_t strlstrip(char *, const char *, size_t);
 size_t strrstrip(char *, const char *, size_t);
 

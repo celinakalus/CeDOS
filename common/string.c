@@ -121,3 +121,29 @@ size_t strrstrip(char *dest, const char *src, size_t srclen) {
 	dest[i] = 0;
 	return i;
 }
+
+/**
+ * Compares two strings in a case-sensitive manner.
+ *
+ * @param str1 String to be compared
+ * @param str2 String to be compared
+ *
+ * @return 0 if both strings are equal,
+ *   <0 if upper(str1) < upper(str2),
+ *   >0 if upper(str1) > upper(str2)
+ */
+int sstrcmp(const char *str1, const char *str2) {
+    int i = 0;
+
+    while (1) {
+        if (TO_UPPER(str1[i]) != TO_UPPER(str2[i])) {
+            return TO_UPPER(str1[i]) - TO_UPPER(str2[i]);
+        }
+
+        if (str1[i] == 0) {
+            return 0;
+        }
+
+        i++;
+    }
+}
