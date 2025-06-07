@@ -7,6 +7,10 @@ docs/*
 *.bin
 img-contents/*
 *.png
+.cache/
 
 .env
 .vscode
+
+compile_commands.json
+.clangd
