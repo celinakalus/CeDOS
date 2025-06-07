@@ -1,6 +1,6 @@
-#include "sched/process.h"
+#include <stddef.h>
 
-#define NULL ((void*)0)
+#include "sched/process.h"
 
 PROCESS_ID next_schedule(PROCESS_ID current) {
     PROCESS* next = get_first_process();

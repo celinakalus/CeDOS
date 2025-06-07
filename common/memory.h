@@ -8,8 +8,6 @@
 
 typedef uint32_t size_t;
 
-#define NULL (void*)(0)
-
 /*!
  * Initialize memory allocator with predefined memory region.
  * \param start Start of malloc memory region.

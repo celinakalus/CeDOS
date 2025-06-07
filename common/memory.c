@@ -1,14 +1,15 @@
-#include "memory.h"
-#include "string.h"
+#include <stddef.h>
+#include <string.h>
+#include <assert.h>
 
-#include "assert.h"
+#include "memory.h"
 
 struct memblock {
     struct memblock *next;
     size_t size;
 };
 
-volatile struct memblock volatile *malloc_first, *malloc_last, *malloc_next_free;
+volatile struct memblock *malloc_first, *malloc_last, *malloc_next_free;
 
 int malloc_init(void *start, void *end) {
     uint32_t mem_start = (uint32_t)(start);

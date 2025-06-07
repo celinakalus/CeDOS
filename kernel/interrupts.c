@@ -8,7 +8,6 @@
 #include "pit.h"
 
 #define array_sizeof(array) (sizeof(array)/sizeof(array[0]))
-#define NULL ((void*)0)
 
 #define MAKE_IDT_ENTRY(func, selector, type) { \
         (uint16_t)(func), \

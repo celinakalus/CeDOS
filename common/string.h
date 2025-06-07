@@ -5,8 +5,7 @@
 #define STRING_H
 
 #include <stdint.h>
-
-#define NULL ((void*)0)
+#include <stddef.h>
 
 #define WHITESPACE(c) ((c) == ' ' || (c) == '\t')
 #define IS_UPPER(c) ((c) >= 'A' && (c) <= 'Z')

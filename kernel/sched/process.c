@@ -1,6 +1,6 @@
-#include "sched/process.h"
+#include <stddef.h>
 
-#define NULL ((void*)0)
+#include "sched/process.h"
 
 PROCESS* list_head = NULL;
 PROCESS* list_tail = NULL;
