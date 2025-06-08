@@ -4,8 +4,9 @@
 
 PROCESS_ID next_schedule(PROCESS_ID current) {
     PROCESS* next = get_first_process();
-
     PROCESS* choice = NULL;
+
+	(void)current;
 
     while (next) {
          // skip idle process

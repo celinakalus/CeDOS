@@ -25,3 +25,4 @@ sched_interrupt:
   mov %ebx, %ebp
   popa
   iret
+

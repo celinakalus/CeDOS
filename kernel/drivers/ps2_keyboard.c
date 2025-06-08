@@ -70,6 +70,7 @@ __attribute__((always_inline)) inline int buffer_empty(void) {
 }
 
 __attribute__((interrupt)) void keyboard_int_handler(INTERRUPT_FRAME *frame) {
+	(void)frame;
     while (inb(PS2_COMMAND) & 0x01) {
         nop(); nop(); nop(); nop();
         buffer_enqueue(inb(PS2_DATA));
@@ -116,13 +117,16 @@ int ps2_kb_readc(void) {
     }
 }
 
-int ps2_kb_read(int fd, char *buffer, uint32_t size) {
-    int res = 0;
-    for (int i = 0; i < size; i++) {
+size_t ps2_kb_read(int fd, char *buffer, size_t size) {
+    size_t res;
+
+	(void)fd;
+
+    for (res = 0; res < size; res++) {
         if (buffer_empty()) { break; }
 
-        buffer[i] = buffer_dequeue();
-        res++;
+        buffer[res] = buffer_dequeue();
     }
+
     return res;
 }

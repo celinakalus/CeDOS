@@ -8,7 +8,8 @@ char user_numeric[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
 char user_hex[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
 FILE* fopen(const char* filename, const char* mode) {
-    return (FILE*)(sc_file_open(filename, NULL));
+	(void)mode;
+	return (FILE*)(sc_file_open(filename, 0));
 }
 
 size_t fread(void* buffer, size_t size, size_t count, FILE* file) {
@@ -66,15 +67,20 @@ int puts ( const char * str ) {
 }
 
 char * fgets ( char * str, int num, FILE * stream ) {
-    int i = 0;
+	int i = 0;
 
-    while (i < num) { 
-        str[i] = fgetc(stream);
-        if (str[i] == '\n' || str[i] == EOF) { break; }
-        i++; 
-    }
+	while (i < num) { 
+		int res = fgetc(stream);
 
-    return i + 1;
+		if (res == EOF) { return NULL; }
+
+		str[i] = res;
+
+		if (str[i] == '\n') { break; }
+		i++;
+	}
+
+	return str;
 }
 
 char * gets ( char * str, int num ) {
@@ -160,57 +166,18 @@ int sprint_int(int value, char *buffer) {
     }
 }
 
-int sprint_string(char *str, char *buffer) {
-    int length = 0;
+static size_t sprint_string(const char *str, char *buffer) {
+    size_t length = 0;
     while (str[length]) { buffer[length] = str[length]; length++; }
     return length;
 }
 
-int sprint_char(char c, char *buffer) {
+static size_t sprint_char(char c, char *buffer) {
     buffer[0] = c;
     return 1;
 }
 
-/*void rek_print_uint(unsigned int value) {
-    if (value > 0) {
-        rek_print_uint(value / 10);
-        print_char(user_numeric[value % 10]);
-    }
-}*/
-
-void print_uint(unsigned int value) {
-    char buffer[16];
-    int size = sprint_uint(value, buffer);
-    print(buffer, size);
-}
-
-void print_int(int value) {
-    char buffer[16];
-    int size = sprint_int(value, buffer);
-    print(buffer, size);
-}
-
-void print_uint32(uint32_t value) {
-    char buffer[16];
-    int size = sprint_uint32(value, buffer);
-    print(buffer, size);
-}
-
-void print_string(char *str) {
-    int length = 0;
-    while (str[length]) { length++; }
-    print(str, length);
-}
-
-int print_hex_char(uint8_t c) {
-    char buffer[2];
-    int size = sprint_hex_char(c, buffer);
-    print(buffer, size);
-}
-
 int vsprintf(char *str, const char *fmt, va_list args) {
-    uint32_t index = 0;
-
     int offset = 0;
 
     while (*fmt) {
@@ -250,7 +217,7 @@ int vsprintf(char *str, const char *fmt, va_list args) {
 }
 
 int vfprintf(FILE *file, const char *fmt, va_list args) {
-    uint8_t buffer[512];
+    char buffer[512];
     int res = vsprintf(buffer, fmt, args);
     res = fwrite(buffer, sizeof(uint8_t), res, file);
     return res;
@@ -291,9 +258,9 @@ int printf(const char *fmt, ...) {
 }
 
 int fseek(FILE* file, long offset, int whence) {
-    return sc_file_lseek(file, offset, whence);
+    return sc_file_lseek((int)file, offset, whence);
 }
 
 long ftell(FILE* file) {
-    return sc_file_tell(file);
+    return sc_file_tell((int)file);
 }

@@ -2,7 +2,8 @@
 #include "stdlib.h"
 #include "string.h"
 
-int main(char *args) {
+void main(char *args) {
+	(void)args;
     printf("Malloc test\n");
 
     void* a = malloc(1024);

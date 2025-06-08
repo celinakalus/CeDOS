@@ -9,7 +9,7 @@ int atoi (const char * str) {
         sign = 1;
         i = 1;
     } else if (str[0] == '-') {
-        sign == -1;
+        sign = -1;
         i = 1;
     } else if (str[0] < '0' || str[0] > '9') {
         return 0;
@@ -19,5 +19,5 @@ int atoi (const char * str) {
         res = 10 * res + (str[i++] - '0');
     }
 
-    return res;
+    return sign * res;
 }

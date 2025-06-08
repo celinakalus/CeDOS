@@ -9,14 +9,14 @@ struct memblock {
     size_t size;
 };
 
-volatile struct memblock *malloc_first, *malloc_last, *malloc_next_free;
+static struct memblock *malloc_first, *malloc_last, *malloc_next_free;
 
 int malloc_init(void *start, void *end) {
     uint32_t mem_start = (uint32_t)(start);
     uint32_t mem_end = (uint32_t)(end);
 
-    malloc_first = (volatile struct memblock*)(mem_start);
-    malloc_last = (volatile struct memblock*)(mem_end - sizeof(struct memblock));
+    malloc_first = (struct memblock*)(mem_start);
+    malloc_last = (struct memblock*)(mem_end - sizeof(struct memblock));
     malloc_next_free = malloc_first;
 
     malloc_first->size = 0;
@@ -66,8 +66,8 @@ void* malloc(size_t size) {
     // TODO: in some cases, one might rather link to the
     //  next block after that instead of creating a new block
 
-    struct memblock *new_block = (volatile struct memblock*)(addr);
-    
+    struct memblock *new_block = (struct memblock*)(addr);
+
     new_block->next = malloc_next_free->next;
     new_block->size = 0;
 
@@ -104,5 +104,5 @@ void* realloc(void* ptr, size_t new_size) {
  * \param ptr Pointer to the memory block to be freed.
  */
 void free(void* ptr) {
-    
+    (void)ptr;
 }

@@ -59,7 +59,7 @@ int file_open(const char *pathname, int flags) {
 
 file_t *get_process_local_file(int fd) {
     if (fd > 1) { return &file_table[fd]; }
-    
+
     PROCESS_ID pid = get_current_process();
     PRINT_DBG("pid: %i\n", pid);
     PROCESS *p = get_process(pid);
@@ -115,7 +115,7 @@ int file_dir_next(int fd, int index, char *fname_buffer) {
 
     if (file->fops->dir_next == NULL) { return -1; }
 
-    file->fops->dir_next(file, index, fname_buffer);
+	return file->fops->dir_next(file, index, fname_buffer);
 }
 
 off_t file_lseek(int fd, off_t offset, int whence) {

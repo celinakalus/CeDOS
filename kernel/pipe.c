@@ -1,14 +1,14 @@
 #include "file.h"
 #include "pipe.h"
-#include "sched/sched.h"
 
 file_operations_t pipe_fops = {
-    NULL,           /* open */
-    NULL,           /* openat */
-    pipe_read,      /* read */
-    pipe_write,     /* write */
-    NULL,           /* dir_next */
-    NULL            /* lseek */
+	NULL,           /* open */
+	NULL,           /* openat */
+	pipe_read,      /* read */
+	pipe_write,     /* write */
+	NULL,           /* dir_next */
+	NULL,           /* lseek */
+	NULL            /* tell */
 };
 
 #define PIPE_BUFFER_SIZE 512
@@ -38,21 +38,29 @@ int pipe_writec(uint8_t c) {
     return c;
 }
 
-int pipe_read(int fd, char *buffer, uint32_t size) {
-    int i = 0;
+ssize_t pipe_read(file_t *file, char *buffer, size_t size) {
+    size_t i = 0;
+
+	(void)file;
+
     while (i < size) {
         int res = pipe_readc();
         if (res == -1) { break; }
         buffer[i++] = (char)(res);
     }
+
     return i;
 }
 
-int pipe_write(int fd, char *buffer, uint32_t size) {
-    int i = 0;
+ssize_t pipe_write(file_t *file, const char *buffer, size_t size) {
+    size_t i = 0;
+
+	(void)file;
+
     while (i < size) {
         int res = pipe_writec(buffer[i++]);
         if (res == -1) { break; }
     }
+
     return i;
 }

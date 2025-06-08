@@ -20,13 +20,13 @@ int get_pid() {
     return res;
 }
 
-int sc_file_read(int fd, char *buffer, uint32_t size) {
+ssize_t sc_file_read(int fd, char *buffer, size_t size) {
     volatile uint32_t res = 0;
     interrupt(0x30, res, 0, fd, buffer, size);
     return res;
 }
 
-int sc_file_write(int fd, char *buffer, uint32_t size) {
+ssize_t sc_file_write(int fd, const char *buffer, size_t size) {
     volatile uint32_t res = 0;
     interrupt(0x30, res, 1, fd, buffer, size);
     return res;
@@ -61,7 +61,7 @@ void process_wait(int pid) {
     interrupt(0x30, res, 5, pid, 0, 0);
 }
 
-int sc_file_open(char *pathname, uint32_t flags) {
+int sc_file_open(const char *pathname, uint32_t flags) {
     volatile uint32_t res = 0;
     interrupt(0x30, res, 6, pathname, flags, 0);
     return res;
@@ -78,7 +78,6 @@ void hard_reset() {
 }
 
 int dir_next(int fd, int index, char *fname_buffer) {
-    void *pointer = (void*)(0);
     volatile uint32_t res = 0;
     interrupt(0x30, res, 9, fd, index, fname_buffer);
     return res;
@@ -109,4 +108,5 @@ void sleep(int msec) {
 int time_now(datetime_t *buffer) {
     volatile uint32_t res = 0;
     interrupt(0x30, res, 16, buffer, 0, 0);
+	return 0;
 }

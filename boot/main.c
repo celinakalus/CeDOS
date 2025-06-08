@@ -10,13 +10,13 @@ void printc(char c) {
     *(display++) = 0x0F;
 }
 
-void print_string(char *str) {
+void print_string(const char *str) {
     while (*str != 0) {
         printc(*(str++));
     }
 }
 
-void assert_failed(const char * message) {
+void assert_failed(const char *message) {
     print_string(message);
 
     while (1) {}

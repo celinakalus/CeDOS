@@ -50,7 +50,7 @@ void main(char *args) {
             run = 0;
         }
 
-        uint32_t *M = buffer;
+        uint32_t *M = (uint32_t*)buffer;
         uint32_t chunk_hash[4] = { hash[0], hash[1], hash[2], hash[3] };
         uint32_t F, g;
 

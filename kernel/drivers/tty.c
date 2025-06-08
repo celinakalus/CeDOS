@@ -6,26 +6,38 @@
 #include "drivers/keyboard.h"
 
 file_operations_t tty_fops = {
-    tty_open,       /* open */
-    tty_openat,     /* openat */
-    tty_read,       /* read */
-    tty_write,      /* write */
-    NULL,           /* dir_next */
-    NULL            /* lseek */
-}; 
+	tty_open,       /* open */
+	tty_openat,     /* openat */
+	tty_read,       /* read */
+	tty_write,      /* write */
+	NULL,           /* dir_next */
+	NULL,           /* lseek */
+	NULL            /* tell */
+};
 
 int tty_open(const char *pathname, int flags) {
+	(void)pathname;
+	(void)flags;
 
+	return 0;
 }
 
-int tty_openat(int fd, const char *fname, int flags) {
+int tty_openat(file_t *file, file_t *handle, const char *fname, int flags) {
+	(void)file;
+	(void)handle;
+	(void)fname;
+	(void)flags;
 
+	return 0;
 }
 
-int tty_read(int fd, char *buffer, uint32_t size) {
-    uint32_t i = 0;
-    static int state = 0;
-    static char next[2];
+ssize_t tty_read(file_t *file, char *buffer, size_t size) {
+	ssize_t i = 0;
+	static int state = 0;
+	static char next[2];
+
+	(void)file;
+
     while (i < size) {
         if (state > 0) {
             buffer[i++] = next[--state];
@@ -53,10 +65,14 @@ int tty_read(int fd, char *buffer, uint32_t size) {
             state = 2;
         }
     }
-    return i;
+
+	return i;
 }
 
-int tty_write(int fd, char *buffer, uint32_t size) {
-    vga_con.write_n(buffer, size);
-    return size;
+ssize_t tty_write(file_t *file, const char *buffer, size_t size) {
+	(void)file;
+
+	vga_con.write_n(buffer, size);
+
+	return size;
 }

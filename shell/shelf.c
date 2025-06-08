@@ -20,7 +20,7 @@ char* read_line() {
     buffer[0] = 0;
 
     struct hist_item* history = hist_first;
-    
+
     while (1) {
         c = getchar();
 
@@ -68,7 +68,8 @@ int async[32];
 int async_index;
 
 void main(char *args) {
-    uint32_t a = 0, b = 1, i = 0;
+	(void)args;
+
     printf("\n");
     printf("\e[94mShELF shell interface for CeDOS\e[97m\n");
     printf("Version: " VERSION "\n");
@@ -76,18 +77,21 @@ void main(char *args) {
     while (1) {
         printf("/> ");
 
-        char* buffer = read_line(buffer, hist_first);
+        char* buffer = read_line();
 
         if (strlen(buffer) == 0) { continue; }
 
         char *file = buffer;
-        char *args = strchr(file, ' ');
-        char *amp = strchr(file, ',');
-        
-        if (args != NULL) {
-            args[0] = 0;
-            args++;
-        }
+        const char *first_space = strchr(file, ' ');
+        const char *amp = strchr(file, ',');
+
+		char *args = NULL;
+
+		if (first_space != NULL) {
+			size_t offset = first_space - file;
+			file[offset] = 0;
+			args = &(file[offset + 1]);
+		}
 
         if (strcmp(file, "exit") == 0) {
             printf("Thank you for using ShELF!\n");
@@ -119,7 +123,5 @@ void main(char *args) {
         } else {
             process_wait(pid);
         }
-
-        //printf("Child process %i terminated.\n", pid);
     }
 }

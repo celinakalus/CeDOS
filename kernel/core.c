@@ -169,6 +169,8 @@ void kpanic(const char* string) {
 }
 
 void kfault(const char* string, INTERRUPT_FRAME *frame, uint16_t err_code) {
+	(void)err_code;
+
     cli();
     printk("%s\n", string);
     printk("EIP:     %p\n", frame->eip);

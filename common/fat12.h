@@ -67,7 +67,7 @@ void *FAT12_read_cluster(FAT12_descriptor_t *fat, uint16_t cluster, void *buffer
  * 
  * @return -1 if the search has reached an end; Index within the directory table otherwise.
 */
-int FAT12_root_dir_next(FAT12_descriptor_t *fat, int index, char *fname_buffer, uint16_t *first_cluster, uint32_t *file_size);
+int FAT12_root_dir_next(FAT12_descriptor_t *fat, unsigned int index, char *fname_buffer, uint16_t *first_cluster, uint32_t *file_size);
 
 /**
  * @brief Given a cluster index, return the value of the FAT table.

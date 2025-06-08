@@ -59,11 +59,11 @@ uint32_t convert_endian(uint32_t value) {
 }
 
 typedef struct {
-    uint8_t* buffer;
+    char* buffer;
 
     int width;
     int height;
-    
+
     int x;
     int y;
 } image_object;
@@ -87,7 +87,7 @@ static inline void imgbuf_offset(image_object* imgobj, uint8_t xoff, uint8_t yof
     imgobj->y += yoff;
 }
 
-void decode_rle(uint8_t* rle_data, int rle_size, uint8_t* img_buf, int width, int height) {
+static void decode_rle(char* rle_data, int rle_size, char* img_buf, int width, int height) {
     image_object imgobj = {
             .buffer = img_buf,
             .width = width,
@@ -102,7 +102,7 @@ void decode_rle(uint8_t* rle_data, int rle_size, uint8_t* img_buf, int width, in
         if (data_i >= rle_size) {
             break;
         }
-        
+
         const int count = rle_data[data_i++];
         const int value = rle_data[data_i++];
 
@@ -114,18 +114,18 @@ void decode_rle(uint8_t* rle_data, int rle_size, uint8_t* img_buf, int width, in
                 /* end of line */
                 imgbuf_newline(&imgobj);
                 break;
-            
+
             case 1:
                 /* end of bitmap; ignore for now */
                 break;
-            
+
             case 2:
                 /* delta */
                 uint8_t xoff = rle_data[data_i++];
                 uint8_t yoff = rle_data[data_i++];
                 imgbuf_offset(&imgobj, xoff, yoff);
                 break;
-            
+
             default:
                 /* non-RLE subsequence */
                 for (int i = 0; i < value; i++) {
@@ -145,17 +145,15 @@ void decode_rle(uint8_t* rle_data, int rle_size, uint8_t* img_buf, int width, in
 
 void main(char *args) {
     // open image file
-    const int fd = fopen(args, "r");
+    FILE *fd = fopen(args, "r");
 
-    if (fd < 0) {
+    if (fd == NULL) {
         printf("Could not find file: %s\n", args);
         return;
     }
 
-    const int limit = VGA_MODE_13_WIDTH * VGA_MODE_13_HEIGHT;
-
-    const BMP_FILE_HEADER bmp_header;
-    const DIB_HEADER dib_header;
+    BMP_FILE_HEADER bmp_header;
+    DIB_HEADER dib_header;
 
     int size = 0;
 
@@ -173,14 +171,14 @@ void main(char *args) {
     assert(dib_header.num_color_planes == 1);
 
     const int data_size = width * height * (dib_header.bits_per_pixel / 8);
-    char const* imgbuf = (char const*)malloc(data_size);
+    char *imgbuf = malloc(data_size);
     memset(imgbuf, 0, data_size);
-    
+
     fseek(fd, offset, SEEK_SET);
 
     if (dib_header.compression_method == BI_RLE8) {
         const int rle_size = dib_header.raw_data_size;
-        char const* databuf = (char const*)malloc(rle_size);
+        char *databuf = malloc(rle_size);
         size = fread(databuf, sizeof(uint8_t), rle_size, fd);
         /* TODO: check returned size */
 
@@ -191,10 +189,6 @@ void main(char *args) {
         size = fread(imgbuf, sizeof(uint8_t), data_size, fd);
         /* TODO: check returned size */
     }
-
-    int off_x = 0;
-    int off_y = 0;
-
 
     // switch video mode and display image
     graphics_set_mode(GMODE_VIDEO);

@@ -8,7 +8,7 @@
 void main(char *args) {
     FILE* file = fopen(args, "r");
 
-    if (file == -1) {
+    if (file == NULL) {
         printf("Could not find file: %s\n", args);
         return;
     }

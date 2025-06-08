@@ -45,11 +45,12 @@ PROCESS_ID get_current_process(void) {
 
 int sched_dispatcher(void);
 
-
 void sched_idle(char *args) {
-    while (1) { 
-        hlt();
-    }
+	(void)args;
+
+	while (1) {
+		hlt();
+	}
 }
 
 /*!
@@ -83,7 +84,7 @@ PROCESS_ID sched_spawn(const char *name, char *args, int flags) {
         p->stdin = 0;
         p->stdout = 1;
     }
-    
+
     // TODO: implement with malloc
     strcpy(p->name_buf, name);
 
@@ -93,8 +94,8 @@ PROCESS_ID sched_spawn(const char *name, char *args, int flags) {
         strcpy(p->args_buf, args);
     }
 
-    p->name = (const char*)&(p->name_buf);
-    p->args = (const char*)&(p->args_buf);
+	p->name = (const char*)&(p->name_buf);
+	p->args = (char*)&(p->args_buf);
 
     PROCESS_ID pid = add_process(p, current_pid);
     p->id = pid;
@@ -110,7 +111,8 @@ PROCESS_ID sched_spawn(const char *name, char *args, int flags) {
     frame.eip = (uint32_t)(p->eip);
 
     // load stack
-    copy_to_pdir(&frame, sizeof(frame), p->page_dir, p->esp);
+	size_t copylen = copy_to_pdir(&frame, sizeof(frame), p->page_dir, p->esp);
+	assert(copylen == sizeof(frame));
 
     // save stack checksum
     stack_compute_checksum(&(p->checksum), &frame, &(&frame)[1]);
@@ -160,29 +162,29 @@ void sched_interrupt_c(SCHED_FRAME * volatile frame, uint32_t volatile ebp) {
     STACK_CHECKSUM checksum;
     stack_compute_checksum(&(checksum), next->esp, next->ebp);
 
-    // check stack
-    if (stack_compare_checksum(&(next->checksum), &(checksum))) {
-        printk("STACK DAMAGED: PROCESS %i (%s), ESP %X, EBP %X\n", current_pid, get_process(current_pid)->name, next->esp, next->ebp);
-        memdump((void*)(next->esp), (void*)((uint32_t)(next->ebp) - (uint32_t)(next->esp)));
-        kpanic("CRITICAL STACK DAMAGE");
-    }
+	// check stack
+	if (stack_compare_checksum(&(next->checksum), &(checksum))) {
+		printk("STACK DAMAGED: PROCESS %i (%s), ESP %X, EBP %X\n", current_pid, get_process(current_pid)->name, next->esp, next->ebp);
+		memdump((void*)(next->esp), (uint32_t)(next->ebp - next->esp));
+		kpanic("CRITICAL STACK DAMAGE");
+	}
 
-    // prepare stack
-    frame = (volatile SCHED_FRAME*)(next->esp);
-    ebp = next->ebp;
+	// prepare stack
+	frame = (SCHED_FRAME*)(next->esp);
+	ebp = (uint32_t)(next->ebp);
 
-    frame->cs = 0x18;
-    frame->eip = next->eip;
-    frame->eflags = (uint32_t)(next->eflags);
-    frame->esp = (uint32_t)(next->esp);
-    frame->ebp = (uint32_t)(next->ebp);
+	frame->cs = 0x18;
+	frame->eip = (uint32_t)(next->eip);
+	frame->eflags = (uint32_t)(next->eflags);
+	frame->esp = (uint32_t)(next->esp);
+	frame->ebp = (uint32_t)(next->ebp);
 
     PRINT_DBG("esp: %p, ebp: %p, eip: %p, eflags: %p\n", frame->esp, frame->ebp, frame->eip, frame->eflags);
 
 
     // reset the timer
     pit_setup_channel(PIT_CHANNEL_0, PIT_MODE_0, SCHED_INTERVAL);
-    
+
     pic1_eoi();
 }
 
@@ -198,7 +200,7 @@ int sched_init(void) {
     PROCESS *idle = get_slot();
     assert(idle != NULL);
 
-    PROCESS_ID idle_pid = add_process(idle, NULL);
+    PROCESS_ID idle_pid = add_process(idle, 0);
     assert(idle_pid == 0);
 
     idle->page_dir = get_current_page_dir();
@@ -211,7 +213,6 @@ int sched_init(void) {
 
 void sched_yield(void) {
     crit_enter();
-    PROCESS *current = get_process(current_pid);
 
     uint32_t csc = crit_stash();
     INT(0x20);
@@ -241,7 +242,7 @@ void sched_sleep(int msec) {
 
 void sched_unblock(int pid) {
     PROCESS *process = get_process(pid);
-    
+
     // only unblock previously blocked processes
     if (process->state == PSTATE_BLOCKED) {
         process->state = PSTATE_READY;
@@ -251,7 +252,7 @@ void sched_unblock(int pid) {
 int sched_kill(PROCESS_ID pid) {
     int success = 1;
     crit_enter();
-    
+
     PROCESS *process = get_process(pid);
     if (process != NULL) {
         // kill all children

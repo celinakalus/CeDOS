@@ -32,6 +32,7 @@ void vga_con_write_c(const char c);
 void vga_con_write_n(const char *string, uint32_t num);
 void vga_con_write_s(const char *string);
 void vga_con_clear(int mode);
+void vga_con_clear_all(void);
 void vga_con_clear_line(int mode);
 void vga_con_newline(void);
 void vga_con_backspace(void);
@@ -42,7 +43,7 @@ CON_DRIVER vga_con = {
     vga_con_write_c,
     vga_con_write_n,
     vga_con_write_s,
-    vga_con_clear,
+    vga_con_clear_all,
     vga_con_newline,
     vga_con_backspace
 };
@@ -255,13 +256,17 @@ void vga_con_clear(int mode) {
         break;
     }
 
-    for (int i = 0; i < VGA_TEXTMODE_CELLS; i++) {
+    for (int i = start; i < end; i++) {
         VGA_TEXTMODE_MEM[2 * i] = 0;
         VGA_TEXTMODE_MEM[2 * i + 1] = color;
     }
-    
+
     line = 0;
     column = 0;
+}
+
+void vga_con_clear_all(void) {
+	vga_con_clear(2);
 }
 
 void vga_con_newline(void) {

@@ -52,7 +52,7 @@ static uint8_t from_BCD(uint8_t bcd_value) {
     return (bcd_value >> 4) * 10 + (bcd_value & 0x0F);
 }
 
-static uint8_t rtc_set(uint8_t reg, uint8_t value) {
+static void rtc_set(uint8_t reg, uint8_t value) {
     outb(reg, RTC_COMMAND);
     /*nop();
     nop();
@@ -74,6 +74,8 @@ int time_now(datetime_t *buffer) {
 }
 
 INTERRUPT(rtc_interrupt, frame) {
+	(void)frame;
+
     time_tick();
     alarm_tick();
 
@@ -102,4 +104,6 @@ int time_init(void) {
     sti();
 
     pic_unmask_interrupt(8);
+
+	return 0;
 }

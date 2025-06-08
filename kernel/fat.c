@@ -52,12 +52,17 @@ int FAT_dir_next(file_t *file, int index, char *fname_buffer) {
     uint16_t first_cluster;
     uint32_t file_size;
 
+	(void)file;
+
     // TODO: subdirectories
     return FAT12_root_dir_next(fat_desc, index, fname_buffer, &first_cluster, &file_size);
 }
 
 int FAT_openat(file_t *root, file_t *handle, const char *fname, int flags) {
-    int i = 0;
+	int i = 0;
+
+	(void)root;
+	(void)flags;
 
     // TODO: take fd into consideration (open file in that subdirectory)
     uint16_t first_cluster;
@@ -131,6 +136,7 @@ off_t FAT_lseek(file_t *file, off_t offset, int whence) {
     } else {
         kpanic("Wrong whence!");
     }
+	return file->pos;
 }
 
 off_t FAT_tell(file_t *file) {

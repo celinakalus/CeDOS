@@ -18,14 +18,18 @@
     }
 
 INTERRUPT(default_isr, frame) {
+	(void)frame;
     printk("interrupt was issued\n");
 }
 
 INTERRUPT(breakpoint_isr, frame) {
+	(void)frame;
     printk("BREAKPOINT WAS HIT\n");
 }
 
 EXCEPTION(double_fault_isr, frame, error_code) {
+	(void)frame;
+	(void)error_code;
     kpanic("CRITICAL: DOUBLE FAULT");
 }
 
@@ -34,11 +38,13 @@ EXCEPTION(gpf_isr, frame, error_code) {
 }
 
 INTERRUPT(pic1_handler, frame) {
+	(void)frame;
     printk("PIC1 INTERRUPT\n");
     pic1_eoi();
 }
 
 INTERRUPT(pic2_handler, frame) {
+	(void)frame;
     printk("PIC2 INTERRUPT\n");
     pic2_eoi();
 }
@@ -69,9 +75,9 @@ int interrupts_init(void) {
             install_interrupt(i, double_fault_isr, 0x18, INT_GATE);
         } else if (i == 0x0d) {
             install_interrupt(i, gpf_isr, 0x18, INT_GATE);
-        } else if (i >= 0x21 || i < 0x28) {
+        } else if (i >= 0x21 && i < 0x28) {
             install_interrupt(i, pic1_handler, 0x18, INT_GATE);
-        } else if (i >= 0x28 || i < 0x30) {
+        } else if (i >= 0x28 && i < 0x30) {
             install_interrupt(i, pic2_handler, 0x18, INT_GATE);
         } else {
             install_interrupt(i, default_isr, 0x18, INT_GATE);

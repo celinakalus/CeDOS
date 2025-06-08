@@ -15,5 +15,7 @@ uint32_t mem_usage(void) {
 }
 
 void mark_as_free(void* page_addr) {
-    
+	(void)page_addr;
+
+	/* TODO: implement */
 }

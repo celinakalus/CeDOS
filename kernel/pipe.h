@@ -3,8 +3,8 @@
 
 #include "file.h"
 
-int pipe_read(int fd, char *buffer, uint32_t size);
-int pipe_write(int fd, char *buffer, uint32_t size);
+ssize_t pipe_read(file_t *file, char *buffer, size_t size);
+ssize_t pipe_write(file_t *file, const char *buffer, size_t size);
 
 extern file_operations_t pipe_fops;
 

@@ -12,8 +12,8 @@ void main(char *args) {
         return;
     }
 
-    uint8_t in_buffer[16];
-    uint8_t out_buffer[64];
+    char in_buffer[16];
+    char out_buffer[64];
 
     while (1) {
         int in_offset = ftell(file);
