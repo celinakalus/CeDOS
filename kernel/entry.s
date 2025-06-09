@@ -6,6 +6,9 @@ start:
   mov %eax, %esp
   mov %esp, %ebp
 
+  # setup floating point unit
+  fninit
+
   # initialize kernel
   call os_init
   jz error

@@ -111,6 +111,7 @@ list(APPEND SHELL_APPS
 	reboot
 	md5
 	cat
+	ce3d
 )
 
 if(DEFINED DEBUG)
@@ -181,6 +182,8 @@ foreach(SHELL_APP IN LISTS SHELL_APPS)
 		LINKER:-Map=${CMAKE_BINARY_DIR}/${SHELL_APP}.map
 	)
 endforeach()
+
+target_compile_options(ce3d PRIVATE -mhard-float)
 
 # image
 add_custom_target(
