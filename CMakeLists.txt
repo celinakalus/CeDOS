@@ -38,6 +38,7 @@ execute_process(
 	OUTPUT_VARIABLE GIT_VERSION
 )
 add_compile_options(-DVERSION="${GIT_VERSION}")
+add_compile_options(-Wall -Wextra -Werror)
 
 list(APPEND COMMON_SRC
 	common/memory.c
