@@ -36,6 +36,7 @@ endfunction()
 execute_process(
 	COMMAND git describe --abbrev=4 --dirty --always --tags
 	OUTPUT_VARIABLE GIT_VERSION
+	OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 add_compile_options(-DVERSION="${GIT_VERSION}")
 add_compile_options(-Wall -Wextra -Werror)
