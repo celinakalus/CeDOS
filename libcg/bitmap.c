@@ -34,13 +34,15 @@ typedef struct {
 } DIB_HEADER;
 
 struct bitmap_buffer {
-    char* buffer;
+	char* buffer;
 
-    int width;
-    int height;
+	int width;
+	int height;
 
-    int x;
-    int y;
+	int x;
+	int y;
+
+	uint8_t last_color;
 };
 
 static inline void imgbuf_newline(struct bitmap_buffer* imgobj) {
@@ -55,14 +57,23 @@ static inline void imgbuf_write_single(struct bitmap_buffer* imgobj, uint8_t val
 
 	imgobj->buffer[imgobj->y * imgobj->width + imgobj->x] = value;
 	imgobj->x++;
+
+	imgobj->last_color = value;
+}
+
+static inline void imgbuf_fill_line(struct bitmap_buffer* imgobj) {
+	while (imgobj->x > 0) {
+		imgbuf_write_single(imgobj, imgobj->last_color);
+	}
 }
 
 static inline void imgbuf_offset(struct bitmap_buffer* imgobj, uint8_t xoff, uint8_t yoff) {
 	imgobj->x += xoff;
 	imgobj->y += yoff;
+	imgobj->buffer[imgobj->y * imgobj->width + imgobj->x - 1] = 2;
 }
 
-static void decode_rle(char* rle_data, int rle_size, char* img_buf, int width, int height) {
+static void decode_rle(uint8_t* rle_data, int rle_size, char* img_buf, int width, int height) {
 	struct bitmap_buffer imgobj = {
 		.buffer = img_buf,
 		.width = width,
@@ -106,7 +117,9 @@ static void decode_rle(char* rle_data, int rle_size, char* img_buf, int width, i
 					for (int i = 0; i < value; i++) {
 						imgbuf_write_single(&imgobj, rle_data[data_i++]);
 					}
-					data_i += value % 2;
+
+					/* next useable datapoint is at an even location */
+					data_i += value & 1;
 					break;
 			}
 		} else {
@@ -161,7 +174,7 @@ int bmp_load_file(const char *filename, struct image_buffer *imgbuf) {
 
 	if (dib_header.compression_method == BI_RLE8) {
 		const int rle_size = dib_header.raw_data_size;
-		char *databuf = malloc(rle_size);
+		uint8_t *databuf = malloc(rle_size);
 		size = fread(databuf, sizeof(uint8_t), rle_size, fd);
 		/* TODO: check returned size */
 
