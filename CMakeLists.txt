@@ -161,6 +161,10 @@ list(APPEND LIBCEDOS_SRC
 	libcedos/assert.c
 )
 
+list(APPEND LIBCG_SRC
+	libcg/bitmap.c
+)
+
 list(APPEND SHELL_APPS
 	imgview
 	mtest
@@ -241,6 +245,17 @@ target_include_directories(cedos PRIVATE
 	common/
 )
 
+# libcg
+add_library(cg STATIC
+	${LIBCG_SRC}
+)
+
+target_include_directories(cg PRIVATE
+	libcg/
+	libcedos/
+	common/
+)
+
 # shell
 foreach(SHELL_APP IN LISTS SHELL_APPS)
 	cedos_add_executable(cedos.img ${SHELL_APP})
@@ -265,5 +280,9 @@ if (DEFINED CEDOS_TEST)
 	cedos_copy_to_root(cedos.img ${CMAKE_SOURCE_DIR}/tests/testfile.txt)
 endif()
 
+target_link_libraries(imgview cg)
+target_include_directories(imgview AFTER PRIVATE
+	libcg/
+)
 target_compile_options(ce3d PRIVATE -mhard-float)
 
