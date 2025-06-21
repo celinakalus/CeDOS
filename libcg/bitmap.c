@@ -30,6 +30,10 @@ typedef struct {
 	uint16_t bits_per_pixel;
 	uint32_t compression_method;
 	uint32_t raw_data_size;
+	uint32_t x_pixels_per_meter;
+	uint32_t y_pixels_per_meter;
+	uint32_t num_colors_in_palette;
+	uint32_t reserved[22];
 	/* ... */
 } DIB_HEADER;
 
@@ -142,7 +146,7 @@ int bmp_load_file(const char *filename, struct image_buffer *imgbuf) {
 	BMP_FILE_HEADER bmp_header;
 	DIB_HEADER dib_header;
 
-	int size = 0;
+	size_t size = 0;
 
 	size = fread(&bmp_header, sizeof(bmp_header), 1, fd);
 	if (size != sizeof(bmp_header)) {
@@ -166,6 +170,19 @@ int bmp_load_file(const char *filename, struct image_buffer *imgbuf) {
 		return -1; /* TODO: ENOTSUP*/
 	}
 
+	const size_t palette_raw_size =
+		dib_header.num_colors_in_palette * sizeof(uint32_t);
+
+	uint32_t *palette = malloc(palette_raw_size);
+	if (palette == NULL) {
+		return -1; /* TODO: ENOMEM */
+	}
+
+	size = fread(palette, palette_raw_size, 1, fd);
+	if (size != palette_raw_size) {
+		return -1;
+	}
+
 	const int data_size = width * height * (dib_header.bits_per_pixel / 8);
 	char *buffer = malloc(data_size);
 	memset(buffer, 0, data_size);
@@ -187,8 +204,10 @@ int bmp_load_file(const char *filename, struct image_buffer *imgbuf) {
 	}
 
 	imgbuf->buffer = buffer;
+	imgbuf->palette = palette;
 	imgbuf->width = width;
 	imgbuf->height = height;
+	imgbuf->num_colors = dib_header.num_colors_in_palette;
 
 	return 0;
 }
