@@ -33,12 +33,22 @@ typedef struct {
 	/* ... */
 } DIB_HEADER;
 
-static inline void imgbuf_newline(struct image_buffer* imgobj) {
+struct bitmap_buffer {
+    char* buffer;
+
+    int width;
+    int height;
+
+    int x;
+    int y;
+};
+
+static inline void imgbuf_newline(struct bitmap_buffer* imgobj) {
 	imgobj->x = 0;
 	imgobj->y = MIN(imgobj->y + 1, imgobj->height - 1);
 }
 
-static inline void imgbuf_write_single(struct image_buffer* imgobj, uint8_t value) {
+static inline void imgbuf_write_single(struct bitmap_buffer* imgobj, uint8_t value) {
 	if (imgobj->x >= imgobj->width) {
 		imgbuf_newline(imgobj);
 	}
@@ -47,13 +57,13 @@ static inline void imgbuf_write_single(struct image_buffer* imgobj, uint8_t valu
 	imgobj->x++;
 }
 
-static inline void imgbuf_offset(struct image_buffer* imgobj, uint8_t xoff, uint8_t yoff) {
+static inline void imgbuf_offset(struct bitmap_buffer* imgobj, uint8_t xoff, uint8_t yoff) {
 	imgobj->x += xoff;
 	imgobj->y += yoff;
 }
 
 static void decode_rle(char* rle_data, int rle_size, char* img_buf, int width, int height) {
-	struct image_buffer imgobj = {
+	struct bitmap_buffer imgobj = {
 		.buffer = img_buf,
 		.width = width,
 		.height = height,
@@ -164,8 +174,6 @@ int bmp_load_file(const char *filename, struct image_buffer *imgbuf) {
 	}
 
 	imgbuf->buffer = buffer;
-	imgbuf->x = 0;
-	imgbuf->y = 0;
 	imgbuf->width = width;
 	imgbuf->height = height;
 

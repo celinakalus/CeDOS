@@ -2,13 +2,10 @@
 #define INCLUDE_IMGBUF_H
 
 struct image_buffer {
-    char* buffer;
+	char* buffer;
 
-    int width;
-    int height;
-
-    int x;
-    int y;
+	int width;
+	int height;
 };
 
 #endif
