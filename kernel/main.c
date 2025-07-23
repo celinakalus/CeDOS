@@ -25,6 +25,9 @@
 #include "assert.h"
 #include "string.h"
 
+#define _STRINGIFY(string) #string
+#define STRINGIFY(string) _STRINGIFY(string)
+
 #ifdef DEBUG
 #define PRINT_DBG(...) printk("[" __FILE__ "] " __VA_ARGS__)
 #else
@@ -136,32 +139,35 @@ void tasktree(PROCESS_ID pid) {
 }
 
 int os_main(void) {
-    infodump();
- 
-    printk("Starting scheduler.\n");
-    sched_start();
+	const char *init_exe = STRINGIFY(CEDOS_INIT_EXE);
 
-    printk("Creating tasks.\n");
-    
-    /**
-     * Here, the kernel "forks" into the idle process and
-     * the shell.
-     * 
-     * The idle process is executed whenever, duh, all
-     * processes are out of work and idling.
-     * 
-     * The shell is where the user can give commands and
-     * start her own processes. It is an executable that
-     * is read from disk.
-    */
-    int pid = sched_spawn("shelf", "Hello World!", 0);
-    assert(pid != -1);
+	infodump();
 
-    // here is where the idle process (PID 0) starts.
-    sched_idle(NULL);
+	printk("Starting scheduler.\n");
+	sched_start();
 
-    // this should never happen.
-    kpanic("Returned from idle process!");
+	printk("Creating tasks.\n");
 
-    return 0;
+	/**
+	 * Here, the kernel "forks" into the idle process and
+	 * the shell.
+	 *
+	 * The idle process is executed whenever, duh, all
+	 * processes are out of work and idling.
+	 *
+	 * The shell is where the user can give commands and
+	 * start her own processes. It is an executable that
+	 * is read from disk.
+	 */
+	printk("Starting '%s'...\n", init_exe);
+	int pid = sched_spawn(init_exe, "Hello World!", 0);
+	assert(pid != -1);
+
+	// here is where the idle process (PID 0) starts.
+	sched_idle(NULL);
+
+	// this should never happen.
+	kpanic("Returned from idle process!");
+
+	return 0;
 }
