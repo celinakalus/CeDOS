@@ -41,8 +41,13 @@ execute_process(
 add_compile_options(-DVERSION="${GIT_VERSION}")
 add_compile_options(-Wall -Wextra -Werror)
 
+if (DEFINED CEDOS_TEST)
+set(CEDOS_TTY_CON serial_con)
+set(CEDOS_INIT_EXE "test")
+else()
 set(CEDOS_TTY_CON vga_con)
 set(CEDOS_INIT_EXE "shelf")
+endif()
 
 list(APPEND COMMON_SRC
 	common/memory.c
@@ -119,6 +124,10 @@ list(APPEND SHELL_APPS
 	ce3d
 )
 
+list(APPEND TEST_APPS
+	test
+)
+
 if(DEFINED DEBUG)
 	add_compile_options(-DDEBUG)
 endif()
@@ -176,11 +185,27 @@ target_include_directories(cedos PRIVATE
 )
 
 # shell
+list(APPEND IMAGE_APPS ${SHELL_APPS})
 foreach(SHELL_APP IN LISTS SHELL_APPS)
 	add_executable(${SHELL_APP}
 		shell/${SHELL_APP}.c
 	)
+endforeach()
 
+if (DEFINED CEDOS_TEST)
+	list(APPEND IMAGE_APPS ${TEST_APPS})
+	foreach(TEST_APP IN LISTS TEST_APPS)
+		add_executable(${TEST_APP}
+			tests/${TEST_APP}.c
+		)
+		target_include_directories(${TEST_APP} PRIVATE
+			tests/
+		)
+	endforeach()
+	list(APPEND IMAGE_FILES ${CMAKE_SOURCE_DIR}/tests/testfile.txt)
+endif()
+
+foreach(SHELL_APP IN LISTS IMAGE_APPS)
 	target_link_libraries(${SHELL_APP} cedos)
 	target_include_directories(${SHELL_APP} PRIVATE
 		libcedos/
@@ -191,6 +216,8 @@ foreach(SHELL_APP IN LISTS SHELL_APPS)
 	target_link_options(${SHELL_APP} PRIVATE
 		LINKER:-Map=${CMAKE_BINARY_DIR}/${SHELL_APP}.map
 	)
+
+	list(APPEND IMAGE_FILES ${SHELL_APP})
 endforeach()
 
 target_compile_options(ce3d PRIVATE -mhard-float)
@@ -198,9 +225,9 @@ target_compile_options(ce3d PRIVATE -mhard-float)
 # image
 add_custom_target(
 	cedos.img ALL
-	DEPENDS kernel.bin boot.bin ${SHELL_APPS}
+	DEPENDS kernel.bin boot.bin ${IMAGE_APPS}
 	COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/input
-	COMMAND cp kernel.bin ${SHELL_APPS} ${CMAKE_BINARY_DIR}/root
+	COMMAND cp kernel.bin ${IMAGE_FILES} ${CMAKE_BINARY_DIR}/root
 	COMMAND cp boot.bin ${CMAKE_BINARY_DIR}/input
 	COMMAND genimage --config ${CMAKE_SOURCE_DIR}/image.conf
 )
