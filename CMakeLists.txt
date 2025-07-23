@@ -41,6 +41,8 @@ execute_process(
 add_compile_options(-DVERSION="${GIT_VERSION}")
 add_compile_options(-Wall -Wextra -Werror)
 
+set(CEDOS_TTY_CON vga_con)
+
 list(APPEND COMMON_SRC
 	common/memory.c
 	common/string.c
@@ -149,6 +151,10 @@ add_executable(kernel.elf
 target_include_directories(kernel.elf PRIVATE
 	kernel/
 	common/
+)
+
+target_compile_options(kernel.elf PRIVATE
+	-DCEDOS_TTY_CON=${CEDOS_TTY_CON}
 )
 
 cedos_linker_script(kernel.elf ${CMAKE_SOURCE_DIR}/kernel/link.txt)
