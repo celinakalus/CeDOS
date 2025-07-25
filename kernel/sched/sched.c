@@ -275,15 +275,17 @@ int sched_kill(PROCESS_ID pid) {
     return success;
 }
 
-void sched_wait(PROCESS_ID pid) {
-    assert(pid != current_pid);
+int sched_wait(PROCESS_ID pid) {
+	assert(pid != current_pid);
 
-    while (1) {
-        PROCESS *p = get_process(pid);
-        if (p == NULL || p->state == PSTATE_TERMINATED) { break; }
+	while (1) {
+		PROCESS *p = get_process(pid);
+		if (p == NULL || p->state == PSTATE_TERMINATED) { break; }
 
-        sched_yield();    
-    }
+		sched_yield();
+	}
+
+	return 0;
 }
 
 int sched_start(void) {

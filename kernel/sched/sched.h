@@ -17,16 +17,16 @@
  * Structure of the process stack when the scheduler is executed.
  */
 typedef struct {
-    uint32_t edi; 
-    uint32_t esi; 
-    uint32_t ebp; 
-    uint32_t esp; 
+    uint32_t edi;
+    uint32_t esi;
+    uint32_t ebp;
+    uint32_t esp;
     uint32_t edx;
-    uint32_t ecx; 
-    uint32_t ebx; 
-    uint32_t eax; 
+    uint32_t ecx;
+    uint32_t ebx;
+    uint32_t eax;
     uint32_t eip;
-    uint32_t cs; 
+    uint32_t cs;
     uint32_t eflags;
 }__attribute__((packed)) SCHED_FRAME;
 
@@ -94,7 +94,7 @@ int sched_kill(PROCESS_ID pid);
  * Wait for a process to terminate.
  * \param pid Process ID of the process to wait for.
  */
-void sched_wait(PROCESS_ID pid);
+int sched_wait(PROCESS_ID pid);
 
 /*!
  * The scheduler.
