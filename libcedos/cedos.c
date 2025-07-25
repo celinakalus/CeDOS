@@ -56,9 +56,10 @@ int process_spawn_pipe(const char *fname, const char *args, int fd_in, int fd_ou
     return res;
 }
 
-void process_wait(int pid) {
+int process_wait(int pid) {
     volatile uint32_t res = 0;
     interrupt(0x30, res, 5, pid, 0, 0);
+	return res;
 }
 
 int sc_file_open(const char *pathname, uint32_t flags) {
