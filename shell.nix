@@ -9,6 +9,7 @@ pkgs.mkShell {
 			ninja
 			genimage
 			qemu
+			(python3.withPackages (ps: with ps; [ pypng ]))
 		];
 	shellHook =
 		''
