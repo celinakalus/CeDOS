@@ -173,6 +173,7 @@ list(APPEND KERNEL_SRC
 	kernel/alarm.c
 	kernel/interrupts.c
 	kernel/devfs.c
+	kernel/pci.c
 )
 
 list(APPEND LIBCEDOS_SRC

@@ -15,6 +15,7 @@
 #include "syscall.h"
 #include "pic.h"
 #include "pit.h"
+#include "pci.h"
 #include "core.h"
 #include "devfs.h"
 
@@ -104,6 +105,10 @@ int os_init(void) {
 
     printk("Initializing graphics...");
     graphics_init();
+    printk("done.\n");
+
+    printk("Initializing PCI bus...");
+    pci_init();
     printk("done.\n");
 
 
