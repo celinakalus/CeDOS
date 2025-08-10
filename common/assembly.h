@@ -27,6 +27,26 @@ __attribute((always_inline)) inline uint8_t inb(uint16_t port) {
 }
 
 /*!
+ * Sends a 32-bit dword to the specified port.
+ * \param msg The dword to be sent.
+ * \param port The destination port.
+ */
+__attribute((always_inline)) inline void outl(uint32_t msg, uint16_t port) {
+    __asm__ volatile ("outl %0, %1" : : "a" (msg), "Nd" (port));
+}
+
+/*!
+ * Retrieves a 32-bit dword from the specified port.
+ * \param port The source port.
+ * \return The recieved dword.
+ */
+__attribute((always_inline)) inline uint32_t inl(uint16_t port) {
+    uint32_t msg;
+    __asm__ volatile ("inl %1, %0" : "=a" (msg) : "Nd" (port));
+    return msg;
+}
+
+/*!
  * nop
  */
 __attribute__((always_inline)) inline void nop(void) {
