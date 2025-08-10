@@ -94,6 +94,7 @@ list(APPEND COMMON_SRC
 	common/memory.c
 	common/string.c
 	common/fat12.c
+	common/list.c
 )
 
 list(APPEND BOOT_SRC
