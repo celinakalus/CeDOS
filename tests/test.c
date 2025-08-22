@@ -8,7 +8,7 @@
 void main(char *args) {
 	(void)args;
 
-	plan("basic_test", 5);
+	plan("basic_test", 6);
 
 	int pid = 0;
 	int ret = 0;
@@ -22,6 +22,10 @@ void main(char *args) {
 
 	ret = process_wait(pid);
 	test_zero(ret, "process successfully terminated");
+
+	pid = process_spawn("tree", "");
+	ret = process_wait(pid);
+	test_zero(ret, "tree successfully terminated");
 
 	hard_reset();
 }
