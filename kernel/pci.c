@@ -33,6 +33,15 @@
 #define HEADER_TYPE_BIT_MASK (0x00FF0000)
 #define HEADER_TYPE_BIT_SHIFT (16)
 
+#define HEADER_TYPE_STANDARD (0x00)
+#define HEADER_TYPE_PCI_BRIDGE (0x01)
+#define HEADER_TYPE_CARDBUS_BRIDGE (0x02)
+
+#define BAR_REGISTER(i) (0x10 + 4 * (i))
+
+#define BAR_MEM_SPACE_MASK (~0x0000000F)
+#define BAR_IO_SPACE_MASK (~0x00000003)
+
 struct pci_device {
 	uint8_t bus;
 	uint8_t port;
@@ -44,6 +53,8 @@ struct pci_device {
 	uint8_t subclass_code;
 
 	uint8_t header_type;
+
+	uint32_t bar[6];
 
 	struct list_node node;
 };
@@ -108,6 +119,13 @@ int pci_init(void) {
 			list_entry->header_type =
 				(reg_value & HEADER_TYPE_BIT_MASK) >> HEADER_TYPE_BIT_SHIFT;
 
+			if (list_entry->header_type == HEADER_TYPE_STANDARD) {
+				for (int i = 0; i < 6; i++) {
+					pci_read_register(list_entry, 0, BAR_REGISTER(i), &(list_entry->bar[i]));
+				}
+			} else if (list_entry->header_type == HEADER_TYPE_PCI_BRIDGE) {
+			}
+
 			list_append(&pci_devices, &(list_entry->node));
 			num_devices++;
 		}
@@ -129,6 +147,11 @@ int pci_init(void) {
 				entry->vendor_id, entry->device_id,
 				entry->class_code, entry->subclass_code,
 				entry->header_type);
+		if (entry->header_type == HEADER_TYPE_STANDARD) {
+			for (int i = 0; i < 6; i++) {
+				printk("  - BAR %i:   %x\n", i, entry->bar[i]);
+			}
+		}
 	}
 
 	return 0;
