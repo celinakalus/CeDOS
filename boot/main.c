@@ -2,89 +2,133 @@
 #include <stddef.h>
 
 #include "string.h"
+
 #include "fat12.h"
+#include "assembly.h"
+
+#define SERIAL_PORT (0x3F8)
 
 void printc(char c) {
-    static uint8_t *display = (uint8_t*)(0xB8000);
-    *(display++) = c;
-    *(display++) = 0x0F;
+	outb(c, SERIAL_PORT);
+}
+
+void print_hexc(char value) {
+	char lut[] = "0123456789ABCDEF";
+
+	uint8_t low = value & 0x0F;
+	uint8_t high = value >> 4;
+
+	printc(lut[high]);
+	printc(lut[low]);
+}
+
+void print_hexint(uint32_t value) {
+	char *bytes = (char *)&value;
+
+	for (int i = 3; i >= 0; i--) {
+		print_hexc(bytes[i]);
+	}
 }
 
 void print_string(const char *str) {
-    while (*str != 0) {
-        printc(*(str++));
-    }
+	while (*str != 0) {
+		printc(*(str++));
+	}
 }
 
 void assert_failed(const char *message) {
-    print_string(message);
+	print_string(message);
 
-    while (1) {}
+	while (1) {}
 }
 
-FAT12_descriptor_t fat_desc;
+struct FAT12_desc fat_desc;
 
-void *FAT12_read(uint32_t lba, uint32_t *offset, size_t size, void *buffer) {
-    void *FAT_addr = (void*)(0x10000);
+static fatoff_t curr_offset = 0;
 
-    if (offset != NULL) {
-        lba += (*offset) / fat_desc.bytes_per_sect;
-        *offset = (*offset) % fat_desc.bytes_per_sect;
+static ssize_t bd_read(struct FAT12_desc *fat, void *buf, size_t size) {
+	const void *FAT_addr = (void*)(0x10000);
+	const void *src_addr = FAT_addr + curr_offset;
 
-        void *ptr = (void*)((long)(FAT_addr) + (long)(lba * fat_desc.bytes_per_sect));
-        return memcpy(buffer, ptr + *offset, size);
-    } else {
-        void *ptr = (void*)((long)(FAT_addr) + (long)(lba * fat_desc.bytes_per_sect));
-        return memcpy(buffer, ptr, size);
-    }
+	(void)fat;
+
+	print_string("read ");
+	print_hexint((uint32_t)src_addr);
+	printc(' ');
+	print_hexint((uint32_t)size);
+	printc('\n');
+
+	memcpy(buf, src_addr, size);
+
+	return size;
 }
+
+static fatoff_t bd_lseek(struct FAT12_desc *fat, fatoff_t offset, int whence) {
+	(void)fat;
+	(void)whence;
+
+	print_string("lseek ");
+	print_hexint((uint32_t)offset);
+	printc('\n');
+
+	curr_offset = offset;
+
+	return curr_offset;
+}
+
+static struct FAT12_ops fat_ops = {
+	.read = bd_read,
+	.lseek = bd_lseek,
+};
 
 int load_kernel() {
-    // debug output
-    uint8_t *dbuf = (uint8_t *)(0x10000);
-    for (int i = 0; i < 16; i++) {
-        uint8_t value = dbuf[i];
-        char lut[] = "0123456789ABCDEF";
+	struct FAT12_dirent dirent;
 
-        uint8_t low = value & 0x0F;
-        uint8_t high = value >> 4;
+	// debug output
+	uint8_t *dbuf = (uint8_t *)(0x10000);
+	for (int i = 0; i < 16; i++) {
+		uint8_t value = dbuf[i];
+		print_hexc(value);
+		printc(' ');
+	}
 
-        printc(lut[high]);
-        printc(lut[low]);
-        printc(' ');
-    }
+	print_string("FAT12_init\n");
 
-    //while (1);
-    FAT12_init(&fat_desc);
+	FAT12_init(&fat_desc, &fat_ops);
 
-    int i = 0;
+	int i = 0;
 
-    // first cluster of kernel.bin file
-    uint16_t first_cluster;
+	while (1) {
+		i = FAT12_dir_next(&fat_desc, 0, i, &dirent);
 
-    while (1) {
-        char buffer[832];
-        uint32_t file_size;
+		print_string("dir_next: ");
+		print_hexint((uint32_t)i);
+		printc('\n');
 
-        i = FAT12_root_dir_next(&fat_desc, i, buffer, &first_cluster, &file_size);
+		if (i <= 0) {
+			print_string("kernel not found\n");
+			return -1;
+		}
 
-        print_string(buffer);
-        print_string("  ");
-        if (i <= 0) { return -1; }
+		print_string("fname: ");
+		print_string(dirent.fname);
+		print_string("\n");
 
-        if (!(strcmp(buffer, "kernel.bin"))) { break; }
-        if (!(strcmp(buffer, "KERNEL.BIN"))) { break; }
-    }
+		if (!(strcmp(dirent.fname, "kernel.bin"))) { break; }
+		if (!(strcmp(dirent.fname, "KERNEL.BIN"))) { break; }
+	}
 
-    // copy all clusters
-    uint16_t cluster = first_cluster;
-    uint8_t *buffer = (uint8_t *)(0x100000);
-    while (1) {
-        buffer = FAT12_read_cluster(&fat_desc, cluster, buffer);
-        cluster = FAT12_next_cluster(&fat_desc, cluster);
-        
-        if (cluster == 0xFFF || cluster == 0x000) { break; }
-    }
+	print_string("kernel found\n");
 
-    return 0;
+	// copy all clusters
+	uint16_t cluster = dirent.first_cluster;
+	uint8_t *buffer = (uint8_t *)(0x100000);
+	while (1) {
+		buffer = FAT12_read_cluster(&fat_desc, cluster, buffer);
+		cluster = FAT12_next_cluster(&fat_desc, cluster);
+
+		if (cluster == 0xFFF || cluster == 0x000) { break; }
+	}
+
+	return 0;
 }

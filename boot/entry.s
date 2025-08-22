@@ -36,7 +36,7 @@ start:
   movw $0x0100, %ax
   movw %ax, %es       # buffer address (segment)
   movb $0x02, %ah     # function 0x02: read a sector
-  movb $0x07, %al     # sectors to read count
+  movb $0x08, %al     # sectors to read count
   movb $0x00, %ch     # cylinder
   movb $0x02, %cl     # sector
   movb $0x00, %dh     # head
