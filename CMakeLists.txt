@@ -158,6 +158,7 @@ list(APPEND SHELL_APPS
 	memusage
 	ticks
 	ls
+	tree
 	kill
 	echo
 	reboot
