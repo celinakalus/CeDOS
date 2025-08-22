@@ -6,14 +6,22 @@
 #include <stdint.h>
 
 typedef struct {
-    int year;
-    int month;
-    int day;
-    
-    int hour;
-    int minute;
-    int second;
+	int year;
+	int month;
+	int day;
+
+	int hour;
+	int minute;
+	int second;
 } datetime_t;
+
+#define F_DIRECTORY (1 << 0)
+
+struct dirent {
+	uint32_t size;
+	uint32_t flags;
+	char fname[128];
+};
 
 typedef uint32_t size_t;
 typedef int64_t ssize_t;
@@ -37,7 +45,7 @@ int sc_file_tell(int fd);
 
 void hard_reset();
 
-int dir_next(int fd, int index, char *fname_buffer);
+int dir_next(int fd, int index, struct dirent *entry);
 
 int sc_time_get_ticks(void);
 uint32_t sc_mem_usage(void);
