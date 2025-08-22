@@ -14,7 +14,11 @@ void main(char *args) {
 
 		if (next == -1) { return; }
 
-		printf("%s\n", entry.fname);
+		if (entry.flags & F_DIRECTORY) {
+			printf("%s/\n", entry.fname);
+		} else {
+			printf("%s\n", entry.fname);
+		}
 		index = next;
 	}
 }
