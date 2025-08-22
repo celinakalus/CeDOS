@@ -47,7 +47,7 @@ struct FAT12_ops {
 
 void FAT12_init(struct FAT12_desc *, struct FAT12_ops *);
 void *FAT12_read_cluster(struct FAT12_desc *, uint16_t, void *);
-int FAT12_root_dir_next(struct FAT12_desc *, unsigned int, char *, uint16_t *, uint32_t *);
+int FAT12_dir_next(struct FAT12_desc *, uint16_t, unsigned int, char *, uint16_t *, uint32_t *);
 uint16_t FAT12_next_cluster(struct FAT12_desc *, uint16_t);
 
 #endif
