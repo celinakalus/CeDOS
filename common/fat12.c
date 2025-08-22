@@ -6,152 +6,204 @@
 #include "string.h"
 
 typedef struct {
-    char jmp[3];
-    char oemname[8];
+	char jmp[3];
+	char oemname[8];
 
-    uint16_t bytes_per_sect;
-    uint8_t sect_per_cluster;
-    uint16_t num_reserved_sectors;
-    uint8_t num_FAT;
-    uint16_t max_root_dir_entries;
-    uint16_t total_log_sectors;
-    uint8_t media_desc;
-    uint16_t log_sect_per_fat;
+	uint16_t bytes_per_sect;
+	uint8_t sect_per_cluster;
+	uint16_t num_reserved_sectors;
+	uint8_t num_FAT;
+	uint16_t max_root_dir_entries;
+	uint16_t total_log_sectors;
+	uint8_t media_desc;
+	uint16_t log_sect_per_fat;
 } __attribute__((packed))  BOOT_SECT;
 
 typedef struct {
-    char name[8];
-    char ext[3];
-    uint8_t file_attr;
-    uint8_t user_attr;
-    uint8_t del_char;
-    uint16_t create_time;
-    uint16_t create_date;
-    uint16_t last_access_date;
-    uint16_t access_rights;
-    uint16_t last_modified_time;
-    uint16_t last_modified_date;
-    uint16_t start_of_clusters;
-    uint32_t file_size;
+	char name[8];
+	char ext[3];
+	uint8_t file_attr;
+	uint8_t user_attr;
+	uint8_t del_char;
+	uint16_t create_time;
+	uint16_t create_date;
+	uint16_t last_access_date;
+	uint16_t access_rights;
+	uint16_t last_modified_time;
+	uint16_t last_modified_date;
+	uint16_t start_of_clusters;
+	uint32_t file_size;
 } __attribute__((packed)) DIR_ENTRY;
 
 typedef struct {
-    uint8_t seq_num;
-    uint16_t part_1[5];
-    uint8_t file_attr;
-    uint8_t user_attr;
-    uint8_t del_char;
-    uint16_t part_2[6];
-    uint16_t start_of_clusters;
-    uint16_t part_3[2];
+	uint8_t seq_num;
+	uint16_t part_1[5];
+	uint8_t file_attr;
+	uint8_t user_attr;
+	uint8_t del_char;
+	uint16_t part_2[6];
+	uint16_t start_of_clusters;
+	uint16_t part_3[2];
 } __attribute__((packed)) VFAT_LFN_ENTRY;
 
 
 /**
  * @brief 
-*/
-void FAT12_init(FAT12_descriptor_t *fat) {
-    BOOT_SECT boot_sect;
-    FAT12_read(0, NULL, sizeof(boot_sect), &boot_sect);
+ */
+/**
+ * @brief Initialize FAT12 descriptor structure
+ *
+ * The FAT12 descriptor contains read-out and pre-computed
+ * information about a given FAT12 image or disk.
+ * FAT12_init initializes the descriptor \p fat based on the FAT
+ * device that is accessible through the FAT12_read function.
+ * 
+ * @param fat FAT descriptor to be initialized.
+ */
+void FAT12_init(struct FAT12_desc *fat, struct FAT12_ops *ops) {
+	BOOT_SECT boot_sect;
 
-    // copy FAT parameters from boot sector into fat descriptor
-    fat->bytes_per_sect         = boot_sect.bytes_per_sect;
-    fat->log_sect_per_fat       = boot_sect.log_sect_per_fat;
-    fat->max_root_dir_entries   = boot_sect.max_root_dir_entries;
-    fat->media_desc             = boot_sect.media_desc;
-    fat->num_FAT                = boot_sect.num_FAT;
-    fat->num_reserved_sectors   = boot_sect.num_reserved_sectors;
-    fat->sect_per_cluster       = boot_sect.sect_per_cluster;
-    fat->total_log_sectors      = boot_sect.total_log_sectors;
+	fat->ops = ops;
+	ops->lseek(fat, 0, 0);
+	ops->read(fat, &boot_sect, sizeof(boot_sect));
 
-    // calculate starting addresses of FAT regions
-    fat->FAT1_lba = fat->num_reserved_sectors;
-    fat->FAT2_lba = fat->FAT1_lba + fat->log_sect_per_fat;
-    fat->root_lba = fat->FAT1_lba + (fat->log_sect_per_fat * fat->num_FAT);
+	// copy FAT parameters from boot sector into fat descriptor
+	fat->bytes_per_sect         = boot_sect.bytes_per_sect;
+	fat->log_sect_per_fat       = boot_sect.log_sect_per_fat;
+	fat->max_root_dir_entries   = boot_sect.max_root_dir_entries;
+	fat->media_desc             = boot_sect.media_desc;
+	fat->num_FAT                = boot_sect.num_FAT;
+	fat->num_reserved_sectors   = boot_sect.num_reserved_sectors;
+	fat->sect_per_cluster       = boot_sect.sect_per_cluster;
+	fat->total_log_sectors      = boot_sect.total_log_sectors;
 
-    long root_dir_size = fat->max_root_dir_entries * sizeof(DIR_ENTRY);
-    fat->data_lba = fat->root_lba + (root_dir_size / fat->bytes_per_sect);
-    
-    // calculate cluster size
-    fat->cluster_size = fat->bytes_per_sect * fat->sect_per_cluster;
+	// calculate starting addresses of FAT regions
+	fat->FAT1_lba = fat->num_reserved_sectors;
+	fat->FAT2_lba = fat->FAT1_lba + fat->log_sect_per_fat;
+	fat->root_lba = fat->FAT1_lba + (fat->log_sect_per_fat * fat->num_FAT);
+
+	long root_dir_size = fat->max_root_dir_entries * sizeof(DIR_ENTRY);
+	fat->data_lba = fat->root_lba + (root_dir_size / fat->bytes_per_sect);
+
+	// calculate cluster size
+	fat->cluster_size = fat->bytes_per_sect * fat->sect_per_cluster;
 }
 
-void *FAT12_read_cluster(FAT12_descriptor_t *fat, uint16_t cluster, void *buffer) {
-    FAT12_read(fat->data_lba + ((cluster - 2) * fat->sect_per_cluster), NULL, fat->cluster_size, buffer);
+/**
+ * @brief Read a single cluster from the FAT image.
+ * 
+ * @param fat FAT descriptor of the FAT device. The driver user has to
+ * ensure that the descriptor corresponds to the FAT device accessible
+ * through the FAT12_read function.
+ * @param cluster Index of the cluster to read.
+ * @param buffer Pointer to a cluster-sized buffer.
+ */
+void *FAT12_read_cluster(struct FAT12_desc *fat, uint16_t cluster, void *buffer) {
+	struct FAT12_ops *ops = fat->ops;
 
-    return buffer += fat->cluster_size;
+	/* FAT12 cluster numbering starts with 2. It just does. */
+	const uint16_t real_cluster = cluster - 2;
+
+	const uint32_t lba = fat->data_lba + (real_cluster * fat->sect_per_cluster);
+	const fatoff_t offset = lba * fat->bytes_per_sect;
+
+	ops->lseek(fat, offset, 0);
+	ops->read(fat, buffer, fat->cluster_size);
+
+	return buffer += fat->cluster_size;
 }
 
-int FAT12_root_dir_next(FAT12_descriptor_t *fat, unsigned int index, char *fname_buffer, uint16_t *first_cluster, uint32_t *file_size) {
-    fname_buffer[0] = 0;
-    
-    while (1) {
-        //printk("%i\n", index);
-        // index overflow
-        if (index >= fat->max_root_dir_entries) {
-            return -1;
-        }
+typedef int (*dirent_fn)(struct FAT12_desc *, unsigned int, DIR_ENTRY *);
 
-        uint32_t offset = index * sizeof(DIR_ENTRY);
-        DIR_ENTRY dir_entry;
-        FAT12_read(fat->root_lba, &offset, sizeof(DIR_ENTRY), &dir_entry);
+static int FAT12_read_root_dirent(struct FAT12_desc *fat, unsigned int index, DIR_ENTRY *output) {
+	struct FAT12_ops *ops = fat->ops;
+	const fatoff_t root_off = fat->root_lba * fat->bytes_per_sect;
+	const fatoff_t entry_off = index * sizeof(DIR_ENTRY);
 
-        // if first character of name is 0, then no subsequent entry is in use
-        if (dir_entry.name[0] == 0x00) { 
-            return -1; 
-        }
+	if (index > fat->max_root_dir_entries) {
+		return -1;
+	}
 
-        // deleted file
-        if (dir_entry.name[0] == (char)(0xE5)) {
-            index++;
-            continue;
-        }
+	ops->lseek(fat, root_off + entry_off, 0);
+	ops->read(fat, output, sizeof(DIR_ENTRY));
 
-        // VFAT LFN entry
-        if (dir_entry.file_attr == 0x0F && dir_entry.start_of_clusters == 0 && dir_entry.file_size != 0) {
-            VFAT_LFN_ENTRY *lfn_entry = (VFAT_LFN_ENTRY*)(&dir_entry);
+	return 0;
+}
 
-            int offset = 13 * ((lfn_entry->seq_num & 0x3F) - 1);
+static int FAT12_dir_next(struct FAT12_desc *fat, dirent_fn dirent, unsigned int index, char *fname_buffer, uint16_t *first_cluster, uint32_t *file_size) {
+	int res;
 
-            // read long file name
-            for (int i = 0; i < 5; i++) {
-                fname_buffer[offset++] = lfn_entry->part_1[i];
-            }
+	fname_buffer[0] = 0;
 
-            for (int i = 0; i < 6; i++) {
-                fname_buffer[offset++] = lfn_entry->part_2[i];
-            }
+	while (1) {
+		// index overflow
+		if (index >= fat->max_root_dir_entries) {
+			return -1;
+		}
 
-            for (int i = 0; i < 2; i++) {
-                fname_buffer[offset++] = lfn_entry->part_3[i];
-            }
+		DIR_ENTRY dir_entry;
+		res = dirent(fat, index, &dir_entry);
 
-            if (lfn_entry->seq_num & (1 << 6)) {
-                fname_buffer[offset] = 0;
-            }
+		if (res != 0) {
+			return -1;
+		}
 
-            index++;
-            continue;
-        }
+		// if first character of name is 0, then no subsequent entry is in use
+		if (dir_entry.name[0] == 0x00) { 
+			return -1; 
+		}
 
-        if (index == 0 && (dir_entry.file_attr & 0x08) && dir_entry.file_size == 0) {
-            // volume label
-            index++;
-            continue;
+		// deleted file
+		if (dir_entry.name[0] == (char)(0xE5)) {
+			index++;
+			continue;
+		}
 
-        } else if ((dir_entry.file_attr & 0x10) && dir_entry.file_size == 0) {
-        // subdirectory
+		// VFAT LFN entry
+		if (dir_entry.file_attr == 0x0F && dir_entry.start_of_clusters == 0 && dir_entry.file_size != 0) {
+			VFAT_LFN_ENTRY *lfn_entry = (VFAT_LFN_ENTRY*)(&dir_entry);
 
-        } else {
-        // regular file
+			int offset = 13 * ((lfn_entry->seq_num & 0x3F) - 1);
 
-        }
+			// read long file name
+			for (int i = 0; i < 5; i++) {
+				fname_buffer[offset++] = lfn_entry->part_1[i];
+			}
 
-        *file_size = dir_entry.file_size;
-        *first_cluster = dir_entry.start_of_clusters;
+			for (int i = 0; i < 6; i++) {
+				fname_buffer[offset++] = lfn_entry->part_2[i];
+			}
 
-        // if no VFAT LFN exists, use DOS name
-        if (fname_buffer[0] == 0) {
+			for (int i = 0; i < 2; i++) {
+				fname_buffer[offset++] = lfn_entry->part_3[i];
+			}
+
+			if (lfn_entry->seq_num & (1 << 6)) {
+				fname_buffer[offset] = 0;
+			}
+
+			index++;
+			continue;
+		}
+
+		if (index == 0 && (dir_entry.file_attr & 0x08) && dir_entry.file_size == 0) {
+			// volume label
+			index++;
+			continue;
+
+		} else if ((dir_entry.file_attr & 0x10) && dir_entry.file_size == 0) {
+			// subdirectory
+
+		} else {
+			// regular file
+
+		}
+
+		*file_size = dir_entry.file_size;
+		*first_cluster = dir_entry.start_of_clusters;
+
+		// if no VFAT LFN exists, use DOS name
+		if (fname_buffer[0] == 0) {
 			size_t fname_len = strrstrip(fname_buffer,
 					dir_entry.name, sizeof(dir_entry.name));
 
@@ -159,29 +211,54 @@ int FAT12_root_dir_next(FAT12_descriptor_t *fat, unsigned int index, char *fname
 				goto ret_index;
 			}
 
-            fname_buffer[fname_len++] = '.';
+			fname_buffer[fname_len++] = '.';
 			fname_len += strrstrip(fname_buffer + fname_len,
 					dir_entry.ext, sizeof(dir_entry.ext));
-        }
+		}
 
 ret_index:
-        return index + 1;
-    }
+		return index + 1;
+	}
 }
 
-uint16_t FAT12_next_cluster(FAT12_descriptor_t *fat, uint16_t cluster) {
-    // assuming FAT12
-    uint32_t offset = (cluster >> 1) * 3;
-    uint8_t sect[3];
-    FAT12_read(fat->FAT1_lba, &offset, sizeof(sect), sect);
+/**
+ * @brief Given a cluster index, return the value of the FAT table.
+ * 
+ * @param fat FAT descriptor of the FAT device.
+ * @param cluster Cluster index.
+ *
+ * @return Value of the FAT at the given cluster index.
+ */
+int FAT12_root_dir_next(struct FAT12_desc *fat, unsigned int index, char *fname_buffer, uint16_t *first_cluster, uint32_t *file_size) {
+	return FAT12_dir_next(
+			fat, FAT12_read_root_dirent, index,
+			fname_buffer, first_cluster, file_size);
+}
 
-    if (cluster & 0x01) {
-        uint16_t high = (uint16_t)(sect[2]);
-        uint16_t low = (uint16_t)(sect[1] & 0xF0) >> 4;
-        return (high << 4) | low;
-    } else {
-        uint16_t low = (uint16_t)(sect[0]);
-        uint16_t high = (uint16_t)(sect[1] & 0x0F) << 8;
-        return low | high;
-    }
+/**
+ * @brief Given a cluster index, return the value of the FAT table.
+ * 
+ * @param fat FAT descriptor of the FAT device.
+ * @param cluster Cluster index.
+ *
+ * @return Value of the FAT at the given cluster index.
+ */
+uint16_t FAT12_next_cluster(struct FAT12_desc *fat, uint16_t cluster) {
+	const struct FAT12_ops *ops = fat->ops;
+	const fatoff_t fat_off = fat->FAT1_lba * fat->bytes_per_sect;
+	const fatoff_t cluster_off = (cluster >> 1) * 3;
+	uint8_t sect[3];
+
+	ops->lseek(fat, fat_off + cluster_off, 0);
+	ops->read(fat, sect, sizeof(sect));
+
+	if (cluster & 0x01) {
+		uint16_t high = (uint16_t)(sect[2]);
+		uint16_t low = (uint16_t)(sect[1] & 0xF0) >> 4;
+		return (high << 4) | low;
+	} else {
+		uint16_t low = (uint16_t)(sect[0]);
+		uint16_t high = (uint16_t)(sect[1] & 0x0F) << 8;
+		return low | high;
+	}
 }
