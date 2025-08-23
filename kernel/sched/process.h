@@ -6,6 +6,9 @@
 
 #include "mm/paging.h"
 #include "sched/stack_check.h"
+#include "file.h"
+
+#define MAX_PROCESS_LOCAL_FILES (64)
 
 /*!
  * Defines all possible states for processes.
@@ -67,12 +70,6 @@ typedef struct __PROCESS {
     //! String of arguments for the process
     char *args;
 
-    //! process stdin
-    int stdin;
-
-    //! process stdout
-    int stdout;
-
     /*
      * String buffers for name and args
      * TODO: eventually move to a malloc solution
@@ -109,6 +106,9 @@ typedef struct __PROCESS {
 
     //! Current value of the EFLAGS register.
     uint32_t eflags;
+
+	/** Process-local file table */
+	struct file *file_table[MAX_PROCESS_LOCAL_FILES];
 } PROCESS;
 
 /*!
