@@ -6,11 +6,21 @@
 void main(char *args) {
 	struct dirent entry;
 	int index = 0;
+	int fd;
 
-	(void)args;
+	if (args == NULL) {
+		fd = sc_file_open("/", 0);
+	} else {
+		fd = sc_file_open(args, 0);
+	}
+
+	if (fd == -1) {
+		printf("Directory not found: '%s'\n", args);
+		return;
+	}
 
 	while (1) {
-		int next = dir_next(2, index, &entry);
+		int next = dir_next(fd, index, &entry);
 
 		if (next == -1) { return; }
 
