@@ -77,13 +77,25 @@ PROCESS_ID sched_spawn(const char *name, char *args, int flags) {
     p->entry = (PROCESS_MAIN*)(0xDEADBEEF);
     p->eip = sched_dispatcher;
 
+	int new_stdin, new_stdout;
     if (flags != 0) {
-        p->stdin = (int)(flags & 0xFF);
-        p->stdout = (int)(flags >> 8);
+        new_stdin = (int)(flags & 0xFF);
+        new_stdout = (int)(flags >> 8);
     } else {
-        p->stdin = 0;
-        p->stdout = 1;
+        new_stdin = 0;
+        new_stdout = 1;
     }
+
+	if (current_pid > 0) {
+		PROCESS *cur = get_process(current_pid);
+		p->file_table[0] = cur->file_table[new_stdin];
+		p->file_table[1] = cur->file_table[new_stdout];
+		printk("process '%s': using %p, %p\n", name, p->file_table[0], p->file_table[1]);
+	} else {
+		p->file_table[0] = get_stdin();
+		p->file_table[1] = get_stdout();
+		printk("process '%s': using default stdio\n", name);
+	}
 
     // TODO: implement with malloc
     strcpy(p->name_buf, name);
