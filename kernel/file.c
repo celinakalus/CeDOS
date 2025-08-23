@@ -38,27 +38,23 @@ int file_init() {
 	stdin_file = malloc(sizeof(struct file));
 	stdin_file->fops = &tty_fops;
 	stdin_file->stdio_id = 0;
-	stdin_file->fat_cluster = 0;
 	list_append(&file_list, &(stdin_file->node));
 
 	stdout_file = malloc(sizeof(struct file));
 	stdout_file->fops = &tty_fops;
 	stdout_file->stdio_id = 1;
-	stdout_file->fat_cluster = 0;
 	list_append(&file_list, &(stdout_file->node));
 
 	// FAT root
 	fat_root_file = malloc(sizeof(struct file));
 	fat_root_file->fops = &FAT_fops;
 	fat_root_file->stdio_id = 0;
-	fat_root_file->fat_cluster = 0;
 	list_append(&file_list, &(fat_root_file->node));
 
 	// pipe
 	pipe_file = malloc(sizeof(struct file));
 	pipe_file->fops = &pipe_fops;
 	pipe_file->stdio_id = 0;
-	pipe_file->fat_cluster = 0;
 	list_append(&file_list, &(pipe_file->node));
 
 	return 0;

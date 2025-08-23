@@ -31,7 +31,6 @@ struct dirent {
 struct file {
 	file_operations_t *fops;
 	uint32_t stdio_id;
-	uint32_t fat_cluster;
 	fpos_t pos;
 	size_t size;
 	uint32_t flags;

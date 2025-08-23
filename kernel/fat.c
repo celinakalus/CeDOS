@@ -6,6 +6,7 @@
 
 #include "memory.h"
 #include "fat12.h"
+#include "utils.h"
 
 #include <stdint.h>
 
@@ -15,6 +16,12 @@ file_operations_t FAT_fops = {
 	.dir_next  = FAT_dir_next,
 	.lseek     = FAT_lseek,
 	.tell      = FAT_tell
+};
+
+struct fat_file {
+	struct file file;
+
+	uint16_t fat_cluster;
 };
 
 uint8_t *cluster_buffer;
@@ -59,6 +66,7 @@ void FAT_init() {
 
 
 int FAT_dir_next(file_t *file, int index, struct dirent *entry) {
+	struct fat_file *container;
 	struct FAT12_dirent bentry;
 
 	if (!(file->flags & F_DIRECTORY)) {
@@ -66,8 +74,9 @@ int FAT_dir_next(file_t *file, int index, struct dirent *entry) {
 	}
 
 	entry->flags = 0;
+	container = containerof(file, struct fat_file, file);
 
-	int ret = FAT12_dir_next(fat_desc, file->fat_cluster, index, &bentry);
+	int ret = FAT12_dir_next(fat_desc, container->fat_cluster, index, &bentry);
 
 	if (ret < 0) {
 		return ret;
@@ -112,6 +121,7 @@ struct file *FAT_open(const char *path, int flags) {
 	const char *path_part = path;
 	char fragment[128];
 	size_t fragment_size;
+	struct fat_file *container;
 	struct file *handle;
 
 	path_part = next_path_fragment(path_part, fragment, &fragment_size);
@@ -146,11 +156,14 @@ struct file *FAT_open(const char *path, int flags) {
 	}
 
 	/* file found. */
-	handle = malloc(sizeof(struct file));
+	container = malloc(sizeof(struct fat_file));
+	handle = &(container->file);
+
 	handle->pos = 0;
 	handle->size = bentry.size;
 	handle->fops = &FAT_fops;
-	handle->fat_cluster = dir_cluster;
+
+	container->fat_cluster = dir_cluster;
 
 	if ((dir_cluster == 0) || (bentry.flags & FAT12_DIRECTORY)) {
 		handle->flags = F_DIRECTORY | flags;
@@ -162,7 +175,8 @@ struct file *FAT_open(const char *path, int flags) {
 }
 
 ssize_t FAT_read(file_t *file, char *buffer, size_t count) {
-	uint16_t cluster = file->fat_cluster;
+	struct fat_file *container = containerof(file, struct fat_file, file);
+	uint16_t cluster = container->fat_cluster;
 	fpos_t offset = file->pos;
 	size_t file_size = file->size, size = 0;
 
