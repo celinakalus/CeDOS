@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+#include "list.h"
+
 #include "mm/paging.h"
 
 typedef uint32_t fpos_t;
@@ -18,7 +20,7 @@ struct file_operations;
 typedef struct file file_t;
 typedef struct file_operations file_operations_t;
 
-#define F_DIRECTORY (1 << 0);
+#define F_DIRECTORY (1 << 0)
 
 struct dirent {
 	uint32_t size;
@@ -32,11 +34,13 @@ struct file {
 	uint32_t fat_cluster;
 	fpos_t pos;
 	size_t size;
+	uint32_t flags;
+
+	struct list_node node;
 };
 
 struct file_operations {
-	int (*open)(const char *pathname, int flags);
-	int (*openat)(file_t *root, file_t *handle, const char *fname, int flags);
+	struct file *(*open)(const char *pathname, int flags);
 	ssize_t (*read)(file_t *file, char *buffer, size_t size);
 	ssize_t (*write)(file_t *file, const char *buffer, size_t size);
 	int (*dir_next)(file_t *file, int index, struct dirent *buffer);
@@ -52,5 +56,8 @@ ssize_t file_write(int fd, char *buffer, size_t size);
 int file_dir_next(int fd, int index, struct dirent *entry);
 off_t file_lseek(int fd, off_t offset, int whence);
 off_t file_tell(int fd);
+
+struct file *get_stdin(void);
+struct file *get_stdout(void);
 
 #endif

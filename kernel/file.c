@@ -1,11 +1,14 @@
 #include "file.h"
 #include "fat.h"
+#include "list.h"
 #include "pipe.h"
 
 #include "drivers/tty.h"
 #include "core.h"
 
 #include "memory.h"
+
+#include "list.h"
 
 #include "sched/sched.h"
 #include "sched/process.h"
@@ -18,80 +21,120 @@
 
 //const int root_fd = 0x1000;
 
-file_t *file_table;
+struct list file_list = LIST_INIT();
 int next_free = 0;
 
-int stdin, stdout, fat_root, pipe;
+struct file *stdin_file, *stdout_file, *fat_root_file, *pipe_file;
+
+struct file *get_stdin(void) {
+	return stdin_file;
+}
+
+struct file *get_stdout(void) {
+	return stdout_file;
+}
 
 int file_init() {
-	file_table = malloc(sizeof(file_t) * 512);
+	stdin_file = malloc(sizeof(struct file));
+	stdin_file->fops = &tty_fops;
+	stdin_file->stdio_id = 0;
+	stdin_file->fat_cluster = 0;
+	list_append(&file_list, &(stdin_file->node));
 
-	file_table[next_free].fops = &tty_fops;
-	file_table[next_free].stdio_id = 0;
-	file_table[next_free].fat_cluster = 0;
-	stdin = next_free++;
-
-	file_table[next_free].fops = &tty_fops;
-	file_table[next_free].stdio_id = 1;
-	file_table[next_free].fat_cluster = 0;
-	stdout = next_free++;
+	stdout_file = malloc(sizeof(struct file));
+	stdout_file->fops = &tty_fops;
+	stdout_file->stdio_id = 1;
+	stdout_file->fat_cluster = 0;
+	list_append(&file_list, &(stdout_file->node));
 
 	// FAT root
-	file_table[next_free].fops = &FAT_fops;
-	file_table[next_free].stdio_id = 0;
-	file_table[next_free].fat_cluster = 0;
-	fat_root = next_free++;
+	fat_root_file = malloc(sizeof(struct file));
+	fat_root_file->fops = &FAT_fops;
+	fat_root_file->stdio_id = 0;
+	fat_root_file->fat_cluster = 0;
+	list_append(&file_list, &(fat_root_file->node));
 
 	// pipe
-	file_table[next_free].fops = &pipe_fops;
-	pipe = next_free++;
+	pipe_file = malloc(sizeof(struct file));
+	pipe_file->fops = &pipe_fops;
+	pipe_file->stdio_id = 0;
+	pipe_file->fat_cluster = 0;
+	list_append(&file_list, &(pipe_file->node));
 
 	return 0;
 }
 
-int file_open(const char *pathname, int flags) {
-	while (*pathname == '/') {
-		pathname++;
-	}
-
-	return file_openat(fat_root, pathname, flags);
-}
-
-file_t *get_process_local_file(int fd) {
-	if (fd > 1) { return &file_table[fd]; }
-
+static int get_process_next_free(void) {
 	PROCESS_ID pid = get_current_process();
 	PRINT_DBG("pid: %i\n", pid);
 	PROCESS *p = get_process(pid);
 
-	if (fd == 0) { return &file_table[p->stdin]; }
-	if (fd == 1) { return &file_table[p->stdout]; }
+	for (int fd = 0; fd < MAX_PROCESS_LOCAL_FILES; fd++) {
+		if (p->file_table[fd] == NULL) { return fd; }
+	}
 
-	return NULL;
+	return -1;
+}
+
+int file_open(const char *pathname, int flags) {
+	int new_fd = get_process_next_free();
+
+	while (*pathname == '/') {
+		pathname++;
+	}
+
+	return file_openat(new_fd, pathname, flags);
+}
+
+struct file *get_process_local_file(int fd) {
+	PROCESS_ID pid = get_current_process();
+	PRINT_DBG("pid: %i\n", pid);
+	PROCESS *p = get_process(pid);
+
+	if (fd > MAX_PROCESS_LOCAL_FILES) {
+		return NULL;
+	}
+
+	return p->file_table[fd];
+}
+
+int set_process_local_file(int fd, struct file *file) {
+	PROCESS_ID pid = get_current_process();
+	PRINT_DBG("pid: %i\n", pid);
+	PROCESS *p = get_process(pid);
+
+	if (fd > MAX_PROCESS_LOCAL_FILES) {
+		return -1;
+	}
+
+	p->file_table[fd] = file;
+	return fd;
 }
 
 int file_openat(int fd, const char *fname, int flags) {
-	int new_fd = next_free++;
 
 	PRINT_DBG("Given fd: %i\n", fd);
 	PRINT_DBG("New fd:   %i\n", new_fd);
 
-	file_t *root = get_process_local_file(fd);
-	file_t *handle = &file_table[new_fd];
+	struct file *handle = NULL;
 
 	if (fd < 0) { return -1; }
 
-	if (root->fops->openat == NULL) { return -1; }
+	handle = FAT_open(fname, flags);
 
-	if (root->fops->openat(root, handle, fname, flags)) { return -1; }
+	if (handle == NULL) { return -1; }
 
-	return new_fd;
+	set_process_local_file(fd, handle);
+
+	return fd;
 }
 
 ssize_t file_read(int fd, char *buffer, size_t size) {
 	if (fd < 0) { return 0; }
 
 	file_t *file = get_process_local_file(fd);
+
+	if (file == NULL) { return -1; }
 
 	if (file->fops->read == NULL) { return -1; }
 
@@ -103,6 +146,8 @@ ssize_t file_write(int fd, char *buffer, size_t size) {
 
 	file_t *file = get_process_local_file(fd);
 
+	if (file == NULL) { return -1; }
+
 	if (file->fops->write == NULL) { return -1; }
 
 	return file->fops->write(file, buffer, size);
@@ -112,6 +157,8 @@ int file_dir_next(int fd, int index, struct dirent *entry) {
 	if (fd < 0) { return -1; }
 
 	file_t *file = get_process_local_file(fd);
+
+	if (file == NULL) { return -1; }
 
 	if (file->fops->dir_next == NULL) { return -1; }
 
@@ -123,6 +170,8 @@ off_t file_lseek(int fd, off_t offset, int whence) {
 
 	file_t *file = get_process_local_file(fd);
 
+	if (file == NULL) { return -1; }
+
 	if (file->fops->lseek == NULL) { return -1; }
 
 	return file->fops->lseek(file, offset, whence);
@@ -132,6 +181,8 @@ off_t file_tell(int fd) {
 	if (fd < 0) { return -1; }
 
 	file_t *file = get_process_local_file(fd);
+
+	if (file == NULL) { return -1; }
 
 	if (file->fops->tell == NULL) { return -1; }
 
