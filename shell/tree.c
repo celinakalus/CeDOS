@@ -41,7 +41,20 @@ void tree(const char *path, int level, int fd) {
 	}
 }
 void main(char *args) {
+	int fd;
+
 	(void)args;
 
-	tree("/", 0, 2);
+	if (args == NULL) {
+		fd = sc_file_open("/", 0);
+	} else {
+		fd = sc_file_open(args, 0);
+	}
+
+	if (fd == -1) {
+		printf("Directory not found: '%s'\n", args);
+		return;
+	}
+
+	tree("/", 0, fd);
 }
