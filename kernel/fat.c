@@ -83,24 +83,75 @@ int FAT_dir_next(file_t *file, int index, struct dirent *entry) {
 	return ret;
 }
 
-int FAT_openat(file_t *root, file_t *handle, const char *fname, int flags) {
+static const char *next_path_fragment(const char *path, char *buffer, size_t *size) {
+	size_t pos = 0;
+
+	while (path[pos] != 0) {
+		if (pos == 0 && path[pos] == '/') {
+			/* skip slashes at the start */
+			path++;
+			continue;
+		} else if (path[pos] == '/' || path[pos] == '\0') {
+			break;
+		} else {
+			/* copy path fragment to buffer */
+			buffer[pos] = path[pos];
+			pos++;
+		}
+	}
+
+	buffer[pos] = '\0';
+	*size = pos;
+	return path + pos;
+}
+
+int FAT_openat(file_t *root, file_t *handle, const char *path, int flags) {
 	int i = 0;
 	struct FAT12_dirent bentry;
+	uint16_t dir_cluster = 0; /* root */
+	const char *path_part = path;
+	char fragment[128];
+	size_t fragment_size;
 
+	(void)root;
 	(void)flags;
 
+	path_part = next_path_fragment(path_part, fragment, &fragment_size);
+		printk("fragment: %s\n", fragment);
+
 	while (1) {
-		i = FAT12_dir_next(fat_desc, root->fat_cluster, i, &bentry);
+		i = FAT12_dir_next(fat_desc, dir_cluster, i, &bentry);
 		if (i <= 0) { return -1; }
 
-		if (sstrcmp(bentry.fname, fname) == 0) {
-			// file found
-			handle->pos = 0;
-			handle->size = bentry.size;
-			handle->fops = &FAT_fops;
-			handle->fat_cluster = bentry.first_cluster;
-			return 0;
+		if (sstrcmp(bentry.fname, fragment) != 0) {
+			/* not our fragment; continue to next file in directory */
+			printk("  continuing at %s (not ours)\n", fragment);
+			continue;
 		}
+
+		/* we have found the current fragment; get the next one */
+		path_part = next_path_fragment(path_part, fragment, &fragment_size);
+		printk("next fragment: %s\n", fragment);
+
+		if ((bentry.flags & FAT12_DIRECTORY) && (fragment_size > 0)) {
+			/* there are more path fragments; continue through the tree */
+			dir_cluster = bentry.first_cluster;
+			printk("  continuing at %s (not a dir)\n", fragment);
+			continue;
+		}
+
+		if (fragment_size > 0) {
+			/* more path fragments, but not a directory; error. */
+			printk("  error at %s (path too long)\n", fragment);
+			return -1;
+		}
+
+		/* file found. */
+		handle->pos = 0;
+		handle->size = bentry.size;
+		handle->fops = &FAT_fops;
+		handle->fat_cluster = bentry.first_cluster;
+		return 0;
 	}
 }
 
