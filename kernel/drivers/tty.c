@@ -1,5 +1,6 @@
 #include "console.h"
 #include "file.h"
+#include "memory.h"
 #include "drivers/tty.h"
 
 #include "drivers/console.h"
@@ -8,29 +9,20 @@
 const CON_DRIVER *tty_con = &CEDOS_TTY_CON;
 
 file_operations_t tty_fops = {
-	tty_open,       /* open */
-	tty_openat,     /* openat */
-	tty_read,       /* read */
-	tty_write,      /* write */
-	NULL,           /* dir_next */
-	NULL,           /* lseek */
-	NULL            /* tell */
+	.open    = tty_open,
+	.read    = tty_read,
+	.write   = tty_write,
 };
 
-int tty_open(const char *pathname, int flags) {
+struct file *tty_open(const char *pathname, int flags) {
 	(void)pathname;
 	(void)flags;
 
-	return 0;
-}
-
-int tty_openat(file_t *file, file_t *handle, const char *fname, int flags) {
-	(void)file;
-	(void)handle;
-	(void)fname;
-	(void)flags;
-
-	return 0;
+	struct file *handle = malloc(sizeof(struct file));
+	handle->fops = &tty_fops;
+	handle->size = 0;
+	handle->pos = 0;
+	return handle;
 }
 
 ssize_t tty_read(file_t *file, char *buffer, size_t size) {

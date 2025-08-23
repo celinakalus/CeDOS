@@ -10,13 +10,11 @@
 #include <stdint.h>
 
 file_operations_t FAT_fops = {
-	NULL,           /* open */
-	FAT_openat,     /* openat */
-	FAT_read,       /* read */
-	NULL,           /* write */
-	FAT_dir_next,   /* dir_next */
-	FAT_lseek,      /* lseek */
-	FAT_tell        /* tell */
+	.open      = FAT_open,
+	.read      = FAT_read,
+	.dir_next  = FAT_dir_next,
+	.lseek     = FAT_lseek,
+	.tell      = FAT_tell
 };
 
 uint8_t *cluster_buffer;
@@ -63,7 +61,9 @@ void FAT_init() {
 int FAT_dir_next(file_t *file, int index, struct dirent *entry) {
 	struct FAT12_dirent bentry;
 
-	(void)file;
+	if (!(file->flags & F_DIRECTORY)) {
+		return -1;
+	}
 
 	entry->flags = 0;
 
@@ -105,23 +105,21 @@ static const char *next_path_fragment(const char *path, char *buffer, size_t *si
 	return path + pos;
 }
 
-int FAT_openat(file_t *root, file_t *handle, const char *path, int flags) {
+struct file *FAT_open(const char *path, int flags) {
 	int i = 0;
-	struct FAT12_dirent bentry;
+	struct FAT12_dirent bentry = { 0, };
 	uint16_t dir_cluster = 0; /* root */
 	const char *path_part = path;
 	char fragment[128];
 	size_t fragment_size;
-
-	(void)root;
-	(void)flags;
+	struct file *handle;
 
 	path_part = next_path_fragment(path_part, fragment, &fragment_size);
-		printk("fragment: %s\n", fragment);
+	printk("fragment: %s\n", fragment);
 
-	while (1) {
+	while (fragment_size > 0) {
 		i = FAT12_dir_next(fat_desc, dir_cluster, i, &bentry);
-		if (i <= 0) { return -1; }
+		if (i <= 0) { return NULL; }
 
 		if (sstrcmp(bentry.fname, fragment) != 0) {
 			/* not our fragment; continue to next file in directory */
@@ -133,9 +131,9 @@ int FAT_openat(file_t *root, file_t *handle, const char *path, int flags) {
 		path_part = next_path_fragment(path_part, fragment, &fragment_size);
 		printk("next fragment: %s\n", fragment);
 
+		dir_cluster = bentry.first_cluster;
 		if ((bentry.flags & FAT12_DIRECTORY) && (fragment_size > 0)) {
 			/* there are more path fragments; continue through the tree */
-			dir_cluster = bentry.first_cluster;
 			printk("  continuing at %s (not a dir)\n", fragment);
 			continue;
 		}
@@ -143,16 +141,24 @@ int FAT_openat(file_t *root, file_t *handle, const char *path, int flags) {
 		if (fragment_size > 0) {
 			/* more path fragments, but not a directory; error. */
 			printk("  error at %s (path too long)\n", fragment);
-			return -1;
+			return NULL;
 		}
-
-		/* file found. */
-		handle->pos = 0;
-		handle->size = bentry.size;
-		handle->fops = &FAT_fops;
-		handle->fat_cluster = bentry.first_cluster;
-		return 0;
 	}
+
+	/* file found. */
+	handle = malloc(sizeof(struct file));
+	handle->pos = 0;
+	handle->size = bentry.size;
+	handle->fops = &FAT_fops;
+	handle->fat_cluster = dir_cluster;
+
+	if ((dir_cluster == 0) || (bentry.flags & FAT12_DIRECTORY)) {
+		handle->flags = F_DIRECTORY | flags;
+	} else {
+		handle->flags = (~F_DIRECTORY) & flags;
+	}
+
+	return handle;
 }
 
 ssize_t FAT_read(file_t *file, char *buffer, size_t count) {

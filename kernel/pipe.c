@@ -2,13 +2,8 @@
 #include "pipe.h"
 
 file_operations_t pipe_fops = {
-	NULL,           /* open */
-	NULL,           /* openat */
-	pipe_read,      /* read */
-	pipe_write,     /* write */
-	NULL,           /* dir_next */
-	NULL,           /* lseek */
-	NULL            /* tell */
+	.read   = pipe_read,
+	.write  = pipe_write,
 };
 
 #define PIPE_BUFFER_SIZE 512
