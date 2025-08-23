@@ -16,6 +16,7 @@ struct list {
 };
 
 #define LIST_INIT() { NULL, NULL }
+#define LIST_NODE_INIT() { NULL, NULL }
 
 void list_append(struct list *list, struct list_node *node);
 void list_prepend(struct list *list, struct list_node *node);
