@@ -37,7 +37,7 @@ function(cedos_add_image image_name kernel_target bootloader_target)
 	# image root directory
 	add_custom_target(
 		${image_name}_root ALL
-		COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/input
+		COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/root/bin ${CMAKE_BINARY_DIR}/input
 	)
 
 	# image
@@ -55,7 +55,7 @@ function(cedos_add_executable image_target executable_target)
 
 	add_custom_command(
 		TARGET ${executable_target} POST_BUILD
-		COMMAND cp ${executable_target} ${CMAKE_BINARY_DIR}/root
+		COMMAND cp ${executable_target} ${CMAKE_BINARY_DIR}/root/bin
 		DEPENDS root_dir
 	)
 
@@ -84,10 +84,10 @@ add_compile_options(-Wall -Wextra -Werror)
 
 if (DEFINED CEDOS_TEST)
 set(CEDOS_TTY_CON serial_con)
-set(CEDOS_INIT_EXE "test")
+set(CEDOS_INIT_EXE "/bin/test")
 else()
 set(CEDOS_TTY_CON vga_con)
-set(CEDOS_INIT_EXE "shelf")
+set(CEDOS_INIT_EXE "/bin/shelf")
 endif()
 
 list(APPEND COMMON_SRC
