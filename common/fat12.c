@@ -169,14 +169,14 @@ static int FAT12_read_dirent(struct FAT12_desc *fat, uint16_t cluster, unsigned 
  *
  * @return Value of the FAT at the given cluster index.
  */
-int FAT12_dir_next(struct FAT12_desc *fat, uint16_t cluster, unsigned int index, char *fname_buffer, uint16_t *first_cluster, uint32_t *file_size) {
+int FAT12_dir_next(struct FAT12_desc *fat, uint16_t cluster, unsigned int index, struct FAT12_dirent *dirent) {
 	int res;
-	const dirent_fn dirent
+	const dirent_fn read_dirent
 			= (cluster < 2)
 			? FAT12_read_root_dirent
 			: FAT12_read_dirent;
 
-	fname_buffer[0] = 0;
+	dirent->fname[0] = 0;
 
 	while (1) {
 		// index overflow
@@ -185,7 +185,7 @@ int FAT12_dir_next(struct FAT12_desc *fat, uint16_t cluster, unsigned int index,
 		}
 
 		DIR_ENTRY dir_entry;
-		res = dirent(fat, cluster, index, &dir_entry);
+		res = read_dirent(fat, cluster, index, &dir_entry);
 
 		if (res != 0) {
 			return -1;
@@ -210,24 +210,26 @@ int FAT12_dir_next(struct FAT12_desc *fat, uint16_t cluster, unsigned int index,
 
 			// read long file name
 			for (int i = 0; i < 5; i++) {
-				fname_buffer[offset++] = lfn_entry->part_1[i];
+				dirent->fname[offset++] = lfn_entry->part_1[i];
 			}
 
 			for (int i = 0; i < 6; i++) {
-				fname_buffer[offset++] = lfn_entry->part_2[i];
+				dirent->fname[offset++] = lfn_entry->part_2[i];
 			}
 
 			for (int i = 0; i < 2; i++) {
-				fname_buffer[offset++] = lfn_entry->part_3[i];
+				dirent->fname[offset++] = lfn_entry->part_3[i];
 			}
 
 			if (lfn_entry->seq_num & (1 << 6)) {
-				fname_buffer[offset] = 0;
+				dirent->fname[offset] = 0;
 			}
 
 			index++;
 			continue;
 		}
+
+		dirent->flags = 0;
 
 		if (index == 0 && (dir_entry.file_attr & 0x08) && dir_entry.file_size == 0) {
 			// volume label
@@ -236,26 +238,27 @@ int FAT12_dir_next(struct FAT12_desc *fat, uint16_t cluster, unsigned int index,
 
 		} else if ((dir_entry.file_attr & 0x10) && dir_entry.file_size == 0) {
 			// subdirectory
+			dirent->flags |= FAT12_DIRECTORY;
 
 		} else {
 			// regular file
 
 		}
 
-		*file_size = dir_entry.file_size;
-		*first_cluster = dir_entry.start_of_clusters;
+		dirent->size = dir_entry.file_size;
+		dirent->first_cluster = dir_entry.start_of_clusters;
 
 		// if no VFAT LFN exists, use DOS name
-		if (fname_buffer[0] == 0) {
-			size_t fname_len = strrstrip(fname_buffer,
+		if (dirent->fname[0] == 0) {
+			size_t fname_len = strrstrip(dirent->fname,
 					dir_entry.name, sizeof(dir_entry.name));
 
 			if (WHITESPACE(dir_entry.ext[0])) {
 				goto ret_index;
 			}
 
-			fname_buffer[fname_len++] = '.';
-			fname_len += strrstrip(fname_buffer + fname_len,
+			dirent->fname[fname_len++] = '.';
+			fname_len += strrstrip(dirent->fname + fname_len,
 					dir_entry.ext, sizeof(dir_entry.ext));
 		}
 

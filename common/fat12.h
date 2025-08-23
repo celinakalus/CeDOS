@@ -44,10 +44,22 @@ struct FAT12_ops {
 	fatoff_t (*lseek)(struct FAT12_desc *desc, fatoff_t offset, int whence);
 };
 
+#define FAT12_DIRECTORY (1 << 0)
+
+/**
+ * @brief Interface for directory entry metadata
+ */
+struct FAT12_dirent {
+	uint16_t first_cluster;
+	uint32_t size;
+	uint32_t flags;
+	char fname[128];
+};
+
 
 void FAT12_init(struct FAT12_desc *, struct FAT12_ops *);
 void *FAT12_read_cluster(struct FAT12_desc *, uint16_t, void *);
-int FAT12_dir_next(struct FAT12_desc *, uint16_t, unsigned int, char *, uint16_t *, uint32_t *);
+int FAT12_dir_next(struct FAT12_desc *, uint16_t, unsigned int, struct FAT12_dirent *);
 uint16_t FAT12_next_cluster(struct FAT12_desc *, uint16_t);
 
 #endif
