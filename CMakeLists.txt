@@ -37,7 +37,7 @@ function(cedos_add_image image_name kernel_target bootloader_target)
 	# image root directory
 	add_custom_target(
 		${image_name}_root ALL
-		COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/root/bin ${CMAKE_BINARY_DIR}/input
+		COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/root/bin ${CMAKE_BINARY_DIR}/root/dev ${CMAKE_BINARY_DIR}/input
 	)
 
 	# image
