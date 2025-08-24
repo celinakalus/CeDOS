@@ -143,10 +143,43 @@ void tasktree(PROCESS_ID pid) {
     }
 }
 
+static int my_devfs_open(struct devfs_device *device) {
+	(void)device;
+
+	return 0;
+}
+
+static ssize_t my_devfs_read(struct devfs_device *device, void *buffer, size_t size) {
+	char *cbuf = buffer;
+
+	(void)device;
+
+	printk("writing %i bytes to buffer %p\n", size, buffer);
+
+	for (size_t i = 0; i < size; i++) {
+		cbuf[i] = 'a';
+	}
+
+	return size;
+}
+
+static struct devfs_ops my_devfs_ops = {
+	.open = my_devfs_open,
+	.read = my_devfs_read,
+};
+
+static struct devfs_device my_devfs_device = {
+	.name = "aaaaa",
+	.ops = &my_devfs_ops
+};
+
 int os_main(void) {
 	const char *init_exe = STRINGIFY(CEDOS_INIT_EXE);
 
 	infodump();
+
+	printk("my devfs device: %p\n", &my_devfs_device);
+	devfs_register_device(&my_devfs_device, NULL);
 
 	printk("Starting scheduler.\n");
 	sched_start();
