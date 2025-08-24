@@ -12,6 +12,9 @@
 
 #include "sched/sched.h"
 #include "sched/process.h"
+#include "string.h"
+
+#include "devfs.h"
 
 #ifdef DEBUG
 #define PRINT_DBG(...) printk("[" __FILE__ "] " __VA_ARGS__)
@@ -107,16 +110,50 @@ int set_process_local_file(int fd, struct file *file) {
 	return fd;
 }
 
+static const char* path_rem_prefix(const char *path, const char *prefix) {
+	const char *path_part = path, *pref_part = prefix;
+	char path_frag[128], pref_frag[128];
+	size_t path_frag_size, pref_frag_size;
+	const char *suffix;
+
+	while (1) {
+		suffix = path_part;
+		path_part = next_path_fragment(path_part, path_frag, &path_frag_size);
+		pref_part = next_path_fragment(pref_part, pref_frag, &pref_frag_size);
+
+		if (pref_frag_size == 0) {
+			return suffix;
+		}
+
+		if (path_frag_size == 0) {
+			return NULL;
+		}
+
+		if (pref_frag_size != path_frag_size) {
+			return NULL;
+		}
+
+		if (sstrcmp(path_frag, pref_frag) != 0) {
+			return NULL;
+		}
+	}
+}
+
 int file_openat(int fd, const char *fname, int flags) {
 
 	PRINT_DBG("Given fd: %i\n", fd);
 	PRINT_DBG("New fd:   %i\n", new_fd);
 
 	struct file *handle = NULL;
+	const char *suffix;
 
 	if (fd < 0) { return -1; }
 
-	handle = FAT_open(fname, flags);
+	if ((suffix = path_rem_prefix(fname, "/dev")) != NULL) {
+		handle = devfs_open(suffix, flags);
+	} else {
+		handle = FAT_open(fname, flags);
+	}
 
 	if (handle == NULL) { return -1; }
 
