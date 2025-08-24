@@ -168,10 +168,9 @@ static struct devfs_ops my_devfs_ops = {
 	.read = my_devfs_read,
 };
 
-static struct devfs_device my_devfs_device = {
-	.name = "aaaaa",
-	.ops = &my_devfs_ops
-};
+static struct devfs_device my_devfs_device = DEVFS_DEVICE("aaaaa", &my_devfs_ops);
+
+static struct devfs_static_device kernel_ver = DEVFS_STATIC_DEVICE("kernel-ver", "cedos-" VERSION "\n");
 
 int os_main(void) {
 	const char *init_exe = STRINGIFY(CEDOS_INIT_EXE);
@@ -180,6 +179,7 @@ int os_main(void) {
 
 	printk("my devfs device: %p\n", &my_devfs_device);
 	devfs_register_device(&my_devfs_device, NULL);
+	devfs_register_device(&(kernel_ver.device), NULL);
 
 	printk("Starting scheduler.\n");
 	sched_start();

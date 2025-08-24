@@ -267,7 +267,7 @@ static ssize_t static_devfs_read(struct devfs_device *device, void *buffer, size
 	char *cbuf = buffer;
 	size_t i;
 
-	for (i = 0; i < size && (i + sdev->pos < sdev->len); i++) {
+	for (i = 0; i < size && (i + sdev->pos <= sdev->len); i++) {
 		char c = sdev->value[i + sdev->pos];
 		cbuf[i] = c;
 	}
