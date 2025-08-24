@@ -249,3 +249,34 @@ int devfs_register_device(struct devfs_device *device, struct devfs_node *parent
 
 	return 0;
 }
+
+static int static_devfs_open(struct devfs_device *device) {
+	struct devfs_static_device *sdev
+			= containerof(device, struct devfs_static_device, device);
+
+	assert(sdev->value);
+	sdev->pos = 0;
+	sdev->len = strlen(sdev->value);
+
+	return 0;
+}
+
+static ssize_t static_devfs_read(struct devfs_device *device, void *buffer, size_t size) {
+	struct devfs_static_device *sdev
+			= containerof(device, struct devfs_static_device, device);
+	char *cbuf = buffer;
+	size_t i;
+
+	for (i = 0; i < size && (i + sdev->pos < sdev->len); i++) {
+		char c = sdev->value[i + sdev->pos];
+		cbuf[i] = c;
+	}
+
+	sdev->pos += i;
+	return i;
+}
+
+struct devfs_ops devfs_ops_static = {
+	.open = static_devfs_open,
+	.read = static_devfs_read,
+};

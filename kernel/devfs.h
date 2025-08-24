@@ -40,6 +40,19 @@ struct devfs_ops {
 	off_t (*tell)(struct devfs_device *);
 };
 
+#define DEVFS_DEVICE(_name, _ops) { .name = _name, .ops = _ops }
+
+extern struct devfs_ops devfs_ops_static;
+
+struct devfs_static_device {
+	const char *value;
+	size_t len;
+	size_t pos;
+	struct devfs_device device;
+};
+
+#define DEVFS_STATIC_DEVICE(_name, _value) { .value = _value, .device = { .name = _name, .ops = &devfs_ops_static }}
+
 void devfs_init();
 int devfs_dir_next(file_t *file, int index, struct dirent *entry);
 struct file *devfs_open(const char *path, int flags);
