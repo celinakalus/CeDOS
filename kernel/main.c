@@ -15,6 +15,7 @@
 #include "pic.h"
 #include "pit.h"
 #include "core.h"
+#include "devfs.h"
 
 #include "elf.h"
 
@@ -66,6 +67,10 @@ int os_init(void) {
     printk("Initiallizing malloc...");
     malloc_init((void*)(0xC0400000u), (void*)(0xC0800000u));
     printk("done.\n");
+
+	printk("Initiallizing devfs...");
+	devfs_init();
+	printk("done.\n");
 
     printk("Installing syscalls...");
     syscall_init();
