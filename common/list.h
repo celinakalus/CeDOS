@@ -21,6 +21,14 @@ struct list {
 void list_append(struct list *list, struct list_node *node);
 void list_prepend(struct list *list, struct list_node *node);
 
+static inline struct list_node *list_first(struct list *list) {
+	return list->first;
+}
+
+static inline struct list_node *list_last(struct list *list) {
+	return list->last;
+}
+
 static inline struct list_node *list_next(struct list_node *node) {
 	if (node == NULL) {
 		return NULL;
