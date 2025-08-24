@@ -47,6 +47,28 @@ struct file_operations {
 	off_t (*tell)(file_t *file);
 };
 
+static inline const char *next_path_fragment(const char *path, char *buffer, size_t *size) {
+	size_t pos = 0;
+
+	while (path[pos] != 0) {
+		if (pos == 0 && path[pos] == '/') {
+			/* skip slashes at the start */
+			path++;
+			continue;
+		} else if (path[pos] == '/' || path[pos] == '\0') {
+			break;
+		} else {
+			/* copy path fragment to buffer */
+			buffer[pos] = path[pos];
+			pos++;
+		}
+	}
+
+	buffer[pos] = '\0';
+	*size = pos;
+	return path + pos;
+}
+
 int file_init();
 int file_open(const char *pathname, int flags);
 int file_openat(int fd, const char *fname, int flags);
