@@ -139,6 +139,7 @@ list(APPEND KERNEL_SRC
 	kernel/pipe.c
 	kernel/alarm.c
 	kernel/interrupts.c
+	kernel/devfs.c
 )
 
 list(APPEND LIBCEDOS_SRC
