@@ -87,6 +87,22 @@ a20_keyboard:
   mov $fail_msg, %si
   call print
 
+  # A20 I/O 0xEE method
+a20_io_ee:
+  mov $a20_enable_io_ee_msg, %si
+  call print
+
+  inb $0xee, %al
+
+  mov $0x0001, %cx
+  call delay
+
+  call checkA20
+  je enabled
+
+  mov $fail_msg, %si
+  call print
+
   # fast A20 method
 a20_fasta20:
   mov $a20_enable_fasta20_msg, %si
@@ -178,7 +194,7 @@ a20_check_msg:
   .byte 0
 
 a20_enable_msg:
-  .ascii "Enabling A20 (BIOS)..."
+  .ascii "Enabling A20..."
   .byte 13
   .byte 10
   .byte 0
@@ -195,6 +211,10 @@ a20_enable_bios_msg:
 
 a20_enable_kb_msg:
   .ascii " keyboard controller: "
+  .byte 0
+
+a20_enable_io_ee_msg:
+  .ascii " io 0xEE method: "
   .byte 0
 
 a20_enable_fasta20_msg:
