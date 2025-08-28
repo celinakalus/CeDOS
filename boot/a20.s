@@ -1,3 +1,23 @@
+.set PS2_DATA_PORT, 0x60
+.set PS2_STATUS_REGISTER, 0x64
+.set PS2_COMMAND_REGISTER, 0x64
+
+.set PS2_OUTPUT_BUFFER_STATUS_FLAG, 0x01
+.set PS2_INPUT_BUFFER_STATUS_FLAG, 0x02
+
+.set PS2_DISABLE_FIRST_PORT, 0xAD
+.set PS2_ENABLE_FIRST_PORT, 0xAE
+
+.set PS2_READ_CTRL_OUTPUT_PORT, 0xD0
+.set PS2_WRITE_CTRL_OUTPUT_PORT, 0xD1
+
+.set PS2_ENABLE_A20, 0x02
+
+.macro ps2_command command
+	movb \command, %al
+	outb %al, $PS2_COMMAND_REGISTER
+.endm
+
 .section .text
 .code16
   # check if A20 gate is enabled
@@ -37,7 +57,26 @@ a20_keyboard:
   mov $a20_enable_kb_msg, %si
   call print
 
-  # TODO: implement
+  cli
+  call ps2_wait_outbuf
+  ps2_command $PS2_DISABLE_FIRST_PORT
+
+  call ps2_wait_outbuf
+  ps2_command $PS2_READ_CTRL_OUTPUT_PORT
+
+  call ps2_wait_inbuf
+  inb $PS2_DATA_PORT, %al
+
+  call ps2_wait_outbuf
+  ps2_command $PS2_WRITE_CTRL_OUTPUT_PORT
+
+  movb %bl, %al
+  orb $PS2_ENABLE_A20, %al
+  outb %al, $PS2_DATA_PORT
+
+  call ps2_wait_outbuf
+  ps2_command $PS2_ENABLE_FIRST_PORT
+  sti
 
   mov $0x0001, %cx
   call delay
@@ -117,6 +156,20 @@ delay:
   nop
   loop delay
   ret
+
+
+ps2_wait_inbuf:
+	inb $PS2_STATUS_REGISTER, %al
+	test $PS2_INPUT_BUFFER_STATUS_FLAG, %al
+	jnz ps2_wait_outbuf
+	ret
+
+
+ps2_wait_outbuf:
+	inb $PS2_STATUS_REGISTER, %al
+	test $PS2_OUTPUT_BUFFER_STATUS_FLAG, %al
+	jnz ps2_wait_outbuf
+	ret
 
 
 .section .data
