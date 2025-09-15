@@ -7,28 +7,28 @@
 #include "mm/page_allocator.h"
 
 void test(uint32_t ebx, uint32_t ecx, uint32_t edx) {
-    printk("SYSCALL 0x01: EBX=%i ECX=%X EDX=%X\n", ebx, ecx, edx);
+	printk("SYSCALL 0x01: EBX=%i ECX=%X EDX=%X\n", ebx, ecx, edx);
 }
 
-void* SYSCALL_TABLE[] = { 
-        file_read,
-        file_write,
-        sched_yield, 
-        get_current_process,
-        sched_spawn,
-        sched_wait,
-        file_open,
-        graphics_set_mode,
-        hard_reset,
-        file_dir_next,
-        file_lseek,
-        file_tell,
-        time_get_ticks,
-        mem_usage,
-        sched_kill,
-        sched_sleep,
-        time_now
-    };
+void* SYSCALL_TABLE[] = {
+		[0] = file_read,
+		[1] = file_write,
+		[2] = sched_yield,
+		[3] = get_current_process,
+		[4] = sched_spawn,
+		[5] = sched_wait,
+		[6] = file_open,
+		[7] = graphics_set_mode,
+		[8] = hard_reset,
+		[9] = file_dir_next,
+		[10] = file_lseek,
+		[11] = file_tell,
+		[12] = time_get_ticks,
+		[13] = mem_usage,
+		[14] = sched_kill,
+		[15] = sched_sleep,
+		[16] = time_now
+	};
 
 extern void syscall_interrupt(void);
 
