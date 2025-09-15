@@ -143,13 +143,13 @@ void tasktree(PROCESS_ID pid) {
     }
 }
 
-static int my_devfs_open(struct devfs_device *device) {
+static struct devfs_file *my_devfs_open(struct devfs_device *device) {
 	(void)device;
 
-	return 0;
+	return malloc(sizeof(struct devfs_file));
 }
 
-static ssize_t my_devfs_read(struct devfs_device *device, void *buffer, size_t size) {
+static ssize_t my_devfs_read(struct devfs_file *device, void *buffer, size_t size) {
 	char *cbuf = buffer;
 
 	(void)device;
