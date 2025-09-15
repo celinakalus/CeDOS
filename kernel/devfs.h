@@ -33,11 +33,18 @@ struct devfs_device {
 	struct devfs_ops *ops;
 };
 
+struct devfs_file {
+	struct file file;
+
+	struct devfs_node *node;
+	struct devfs_leaf *device;
+};
+
 struct devfs_ops {
-	int (*open)(struct devfs_device *);
-	ssize_t (*read)(struct devfs_device *, void *, size_t);
-	off_t (*lseek)(struct devfs_device *, off_t, int);
-	off_t (*tell)(struct devfs_device *);
+	struct devfs_file *(*open)(struct devfs_device *);
+	ssize_t (*read)(struct devfs_file *, void *, size_t);
+	off_t (*lseek)(struct devfs_file *, off_t, int);
+	off_t (*tell)(struct devfs_file *);
 };
 
 #define DEVFS_DEVICE(_name, _ops) { .name = _name, .ops = _ops }
@@ -46,9 +53,15 @@ extern struct devfs_ops devfs_ops_static;
 
 struct devfs_static_device {
 	const char *value;
+	struct devfs_device device;
+};
+
+struct devfs_static_open_file {
+	struct devfs_file file;
+
+	struct devfs_static_device *device;
 	size_t len;
 	size_t pos;
-	struct devfs_device device;
 };
 
 #define DEVFS_STATIC_DEVICE(_name, _value) { .value = _value, .device = { .name = _name, .ops = &devfs_ops_static }}
