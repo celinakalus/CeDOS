@@ -50,6 +50,17 @@ function(cedos_add_image image_name kernel_target bootloader_target)
 	)
 endfunction()
 
+function(cedos_copy_to_root image_target file)
+	get_filename_component(filename_component ${file} NAME)
+	set(target_name ${image_target}_${filename_component})
+	add_custom_target(
+		${target_name} ALL
+		DEPENDS ${image_target}_root
+		COMMAND cp ${file} ${CMAKE_BINARY_DIR}/root
+	)
+	add_dependencies(${image_target} ${target_name})
+endfunction()
+
 function(cedos_add_executable image_target executable_target)
 	add_executable(${executable_target})
 
@@ -251,6 +262,7 @@ if (DEFINED CEDOS_TEST)
 			tests/
 		)
 	endforeach()
+	cedos_copy_to_root(cedos.img ${CMAKE_SOURCE_DIR}/tests/testfile.txt)
 endif()
 
 target_compile_options(ce3d PRIVATE -mhard-float)
