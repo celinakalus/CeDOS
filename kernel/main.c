@@ -70,6 +70,7 @@ int os_init(void) {
 
 	printk("Initiallizing devfs...");
 	devfs_init();
+	serial_devfs_init();
 	printk("done.\n");
 
     printk("Installing syscalls...");

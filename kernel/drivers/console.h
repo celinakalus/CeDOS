@@ -53,4 +53,6 @@ extern CON_DRIVER serial_con;
 
 extern CON_DRIVER *std_con;
 
+void serial_devfs_init(void);
+
 #endif
