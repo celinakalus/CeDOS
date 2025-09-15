@@ -17,6 +17,10 @@ typedef struct {
 
 #define F_DIRECTORY (1 << 0)
 
+#define SEEK_SET 0
+#define SEEK_CUR 1
+#define SEEK_END 2
+
 struct dirent {
 	uint32_t size;
 	uint32_t flags;
