@@ -2,6 +2,7 @@ build*/
 log/*
 logs/*
 docs/*
+book/
 *.img
 *.o
 *.bin
