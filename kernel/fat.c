@@ -201,7 +201,7 @@ off_t FAT_lseek(file_t *file, off_t offset, int whence) {
 	} else if (whence == SEEK_CUR) {
 		file->pos += offset;
 	} else if (whence == SEEK_END) {
-		// to be implemented
+		file->pos = file->size;
 	} else {
 		kpanic("Wrong whence!");
 	}
