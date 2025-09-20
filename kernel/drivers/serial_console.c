@@ -13,6 +13,7 @@
 #define LINE_STATUS_REG(port) (port + 0x05)
 
 #define DATA_READY_FLAG (1 << 0)
+#define TX_EMPTY_FLAG (1 << 5)
 
 struct tty_com_devfs {
 	struct devfs_device dev;
@@ -97,9 +98,27 @@ static ssize_t tty_com_read(struct devfs_file *file, void *buffer, size_t size) 
 	return num_read;
 }
 
+static ssize_t tty_com_write(struct devfs_file *file, const void *buffer, size_t size) {
+	struct devfs_device *dev = file->device->dev;
+	struct tty_com_devfs *tty = containerof(dev, struct tty_com_devfs, dev);
+	size_t num_written = 0;
+	const char *in = buffer;
+
+	while (size > num_written) {
+		if ((inb(LINE_STATUS_REG(tty->port)) & TX_EMPTY_FLAG) == 0) {
+			sched_yield();
+			continue;
+		}
+		outb(in[num_written++], DATA_REG(tty->port));
+	}
+
+	return num_written;
+}
+
 static struct devfs_ops tty_com_ops = {
 		.open = tty_com_open,
 		.read = tty_com_read,
+		.write = tty_com_write,
 		.lseek = NULL,
 		.tell = NULL,
 	};
