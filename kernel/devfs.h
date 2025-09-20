@@ -43,6 +43,7 @@ struct devfs_file {
 struct devfs_ops {
 	struct devfs_file *(*open)(struct devfs_device *);
 	ssize_t (*read)(struct devfs_file *, void *, size_t);
+	ssize_t (*write)(struct devfs_file *, const void *, size_t);
 	off_t (*lseek)(struct devfs_file *, off_t, int);
 	off_t (*tell)(struct devfs_file *);
 };
@@ -70,6 +71,7 @@ void devfs_init();
 int devfs_dir_next(file_t *file, int index, struct dirent *entry);
 struct file *devfs_open(const char *path, int flags);
 ssize_t devfs_read(file_t *file, char *buffer, size_t count);
+ssize_t devfs_write(file_t *file, const char *buffer, size_t count);
 off_t devfs_lseek(file_t *file, off_t offset, int whence);
 off_t devfs_tell(file_t *file);
 

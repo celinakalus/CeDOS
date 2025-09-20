@@ -19,6 +19,7 @@ struct devfs_node root = {
 file_operations_t devfs_fops = {
 	.open = devfs_open,
 	.read = devfs_read,
+	.write = devfs_write,
 	.dir_next = devfs_dir_next,
 	.lseek = devfs_lseek,
 	.tell = devfs_tell,
@@ -172,6 +173,27 @@ ssize_t devfs_read(file_t *file, char *buffer, size_t count) {
 	}
 
 	return ops->read(dfile, buffer, count);
+}
+
+ssize_t devfs_write(file_t *file, const char *buffer, size_t count) {
+	struct devfs_file *dfile = containerof(file, struct devfs_file, file);
+	struct devfs_leaf *leaf = dfile->device;
+	struct devfs_ops *ops;
+
+	if (leaf == NULL) {
+		return 0;
+	}
+
+	assert(leaf->dev != NULL);
+	assert(leaf->dev->ops != NULL);
+
+	ops = leaf->dev->ops;
+
+	if (ops->write == NULL) {
+		return 0;
+	}
+
+	return ops->write(dfile, buffer, count);
 }
 
 off_t devfs_lseek(file_t *file, off_t offset, int whence) {
