@@ -14,7 +14,7 @@
     in
     {
       devShells.${system}.default =
-        (import ./shell.nix { inherit pkgs; }); # The value of this expression is a derivation
+        (import ./shell.nix { inherit pkgs; inherit self; }); # The value of this expression is a derivation
     }
   ;
 }

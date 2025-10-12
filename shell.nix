@@ -1,5 +1,5 @@
 #!/usr/bin/nix-shell
-{ pkgs ? import <nixpkgs> {} }:
+{ pkgs ? import <nixpkgs> {}, self }:
 
 pkgs.mkShell {
 	nativeBuildInputs =
@@ -13,6 +13,6 @@ pkgs.mkShell {
 		];
 	shellHook =
 		''
-			export CMAKE_TOOLCHAIN_FILE="$PWD/cmake/i686-elf-toolchain.cmake"
+			export CMAKE_TOOLCHAIN_FILE="${self.outPath}/cmake/i686-elf-toolchain.cmake"
 		'';
 }
