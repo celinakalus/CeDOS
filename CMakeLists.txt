@@ -87,10 +87,6 @@ function(cedos_add_executable image_target executable_target)
 	add_dependencies(${image_target} ${executable_target})
 
 	target_link_libraries(${executable_target} cedos)
-	target_include_directories(${executable_target} PRIVATE
-		libcedos/
-		common/
-	)
 	cedos_linker_script(${executable_target} ${CEDOS_ROOT}/shell/link.txt)
 
 	target_link_options(${executable_target} PRIVATE
@@ -254,8 +250,11 @@ add_library(cedos STATIC
 	${LIBCEDOS_SRC}
 )
 
-target_include_directories(cedos PRIVATE
+target_include_directories(cedos SYSTEM PUBLIC
 	libcedos/
+)
+
+target_include_directories(cedos PUBLIC
 	common/
 )
 
