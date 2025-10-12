@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.15)
 project(cedos C ASM)
 
+set(ENV{CEDOS_ROOT} ${CMAKE_CURRENT_SOURCE_DIR})
+set(ENV{CEDOS_BUILD_ROOT} ${CMAKE_CURRENT_BINARY_DIR})
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 function(cedos_linker_script target linker_script)
@@ -10,9 +13,11 @@ function(cedos_linker_script target linker_script)
 endfunction()
 
 function(cedos_mapfile target_elf)
+	set(CEDOS_BUILD_ROOT $ENV{CEDOS_BUILD_ROOT})
+
 	string(REPLACE ".elf" ".map" target_map ${target_elf})
 	target_link_options(${target_elf} PRIVATE
-		LINKER:-Map=${CMAKE_BINARY_DIR}/${target_map}
+		LINKER:-Map=${CEDOS_BUILD_ROOT}/${target_map}
 	)
 	add_custom_target(${target_map} ALL
 		DEPENDS ${target_map}
@@ -34,39 +39,47 @@ function(cedos_strip_binary target_elf)
 endfunction()
 
 function(cedos_add_image image_name kernel_target bootloader_target)
+	set(CEDOS_ROOT $ENV{CEDOS_ROOT})
+	set(CEDOS_BUILD_ROOT $ENV{CEDOS_BUILD_ROOT})
+
 	# image root directory
 	add_custom_target(
 		${image_name}_root ALL
-		COMMAND mkdir -p ${CMAKE_BINARY_DIR}/root ${CMAKE_BINARY_DIR}/root/bin ${CMAKE_BINARY_DIR}/root/dev ${CMAKE_BINARY_DIR}/input
+		COMMAND mkdir -p ${CEDOS_BUILD_ROOT}/root ${CEDOS_BUILD_ROOT}/root/bin ${CEDOS_BUILD_ROOT}/root/dev ${CEDOS_BUILD_ROOT}/input
 	)
 
 	# image
 	add_custom_target(
 		cedos.img ALL
 		DEPENDS ${kernel_target} ${bootloader_target} ${image_name}_root
-		COMMAND cp ${kernel_target} ${CMAKE_BINARY_DIR}/root
-		COMMAND cp ${bootloader_target} ${CMAKE_BINARY_DIR}/input
-		COMMAND genimage --config ${CMAKE_SOURCE_DIR}/image.conf
+		COMMAND cp ${kernel_target} ${CEDOS_BUILD_ROOT}/root
+		COMMAND cp ${bootloader_target} ${CEDOS_BUILD_ROOT}/input
+		COMMAND genimage --config ${CEDOS_ROOT}/image.conf
 	)
 endfunction()
 
 function(cedos_copy_to_root image_target file)
+	set(CEDOS_BUILD_ROOT $ENV{CEDOS_BUILD_ROOT})
+
 	get_filename_component(filename_component ${file} NAME)
 	set(target_name ${image_target}_${filename_component})
 	add_custom_target(
 		${target_name} ALL
 		DEPENDS ${image_target}_root
-		COMMAND cp ${file} ${CMAKE_BINARY_DIR}/root
+		COMMAND cp ${file} ${CEDOS_BUILD_ROOT}/root
 	)
 	add_dependencies(${image_target} ${target_name})
 endfunction()
 
 function(cedos_add_executable image_target executable_target)
+	set(CEDOS_BUILD_ROOT $ENV{CEDOS_BUILD_ROOT})
+	set(CEDOS_ROOT $ENV{CEDOS_ROOT})
+
 	add_executable(${executable_target})
 
 	add_custom_command(
 		TARGET ${executable_target} POST_BUILD
-		COMMAND cp ${executable_target} ${CMAKE_BINARY_DIR}/root/bin
+		COMMAND cp ${executable_target} ${CEDOS_BUILD_ROOT}/root/bin
 		DEPENDS root_dir
 	)
 
@@ -78,10 +91,10 @@ function(cedos_add_executable image_target executable_target)
 		libcedos/
 		common/
 	)
-	cedos_linker_script(${executable_target} ${CMAKE_SOURCE_DIR}/shell/link.txt)
+	cedos_linker_script(${executable_target} ${CEDOS_ROOT}/shell/link.txt)
 
 	target_link_options(${executable_target} PRIVATE
-		LINKER:-Map=${CMAKE_BINARY_DIR}/${executable_target}.map
+		LINKER:-Map=${CEDOS_BUILD_ROOT}/${executable_target}.map
 	)
 endfunction()
 
@@ -206,7 +219,7 @@ target_compile_options(boot.elf PRIVATE
 	-Os
 )
 
-cedos_linker_script(boot.elf ${CMAKE_SOURCE_DIR}/boot/link.txt)
+cedos_linker_script(boot.elf ${CMAKE_CURRENT_SOURCE_DIR}/boot/link.txt)
 cedos_strip_binary(boot.elf)
 cedos_mapfile(boot.elf)
 cedos_print_usage(boot.elf)
@@ -227,7 +240,7 @@ target_compile_options(kernel.elf PRIVATE
 	-DCEDOS_INIT_EXE=${CEDOS_INIT_EXE}
 )
 
-cedos_linker_script(kernel.elf ${CMAKE_SOURCE_DIR}/kernel/link.txt)
+cedos_linker_script(kernel.elf ${CMAKE_CURRENT_SOURCE_DIR}/kernel/link.txt)
 cedos_strip_binary(kernel.elf)
 cedos_mapfile(kernel.elf)
 cedos_print_usage(kernel.elf)
@@ -277,7 +290,7 @@ if (DEFINED CEDOS_TEST)
 			tests/
 		)
 	endforeach()
-	cedos_copy_to_root(cedos.img ${CMAKE_SOURCE_DIR}/tests/testfile.txt)
+	cedos_copy_to_root(cedos.img ${CMAKE_CURRENT_SOURCE_DIR}/tests/testfile.txt)
 endif()
 
 target_link_libraries(imgview cg)
