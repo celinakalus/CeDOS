@@ -99,7 +99,8 @@ function(cedos_add_executable image_target executable_target)
 endfunction()
 
 execute_process(
-	COMMAND git describe --abbrev=4 --dirty --always --tags
+	COMMAND git describe --abbrev=6 --dirty --always --tags
+	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 	OUTPUT_VARIABLE GIT_VERSION
 	OUTPUT_STRIP_TRAILING_WHITESPACE
 )
