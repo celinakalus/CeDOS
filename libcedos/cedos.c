@@ -1,12 +1,11 @@
-#include "cedos.h"
-#include "assembly.h"
 #include <stdint.h>
 
-/*int sysprint(const char *fmt, int arg1, int arg2) {
-    int res = 0;
-    interrupt(0x30, res, 4, fmt, arg1, arg2);
-    return res;
-}*/
+#include <cedos/file.h>
+#include <cedos/kernel.h>
+#include <cedos/process.h>
+#include <cedos/time.h>
+
+#include "assembly.h"
 
 int yield() {
     volatile uint32_t res = 0;

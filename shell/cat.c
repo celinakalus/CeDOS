@@ -1,7 +1,5 @@
-#include "cedos.h"
-#include "stdio.h"
-
 #include <stdint.h>
+#include <stdio.h>
 
 #define BUFFER_SIZE 1024
 

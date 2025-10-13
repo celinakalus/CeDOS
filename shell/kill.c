@@ -1,10 +1,7 @@
-#include "cedos.h"
-
 #include <stdint.h>
-#include "stdlib.h"
-#include "string.h"
+#include <stdlib.h>
 
-#include "cedos.h"
+#include <cedos/process.h>
 
 void main(char *args) {
     int pid = atoi(args);

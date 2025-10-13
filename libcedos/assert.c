@@ -1,5 +1,6 @@
-#include "cedos.h"
-#include "stdio.h"
+#include <stdio.h>
+
+#include <cedos/process.h>
 
 void assert_failed(const char * message) {
 	printf(message);

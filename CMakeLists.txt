@@ -251,7 +251,8 @@ add_library(cedos STATIC
 )
 
 target_include_directories(cedos SYSTEM PUBLIC
-	libcedos/
+	include/
+	include/cstd/
 )
 
 target_include_directories(cedos PUBLIC
@@ -265,7 +266,8 @@ add_library(cg STATIC
 
 target_include_directories(cg PRIVATE
 	libcg/
-	libcedos/
+	include/
+	include/cstd/
 	common/
 )
 

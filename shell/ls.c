@@ -1,7 +1,7 @@
-#include "cedos.h"
-#include "stdio.h"
-
 #include <stdint.h>
+#include <stdio.h>
+
+#include <cedos/file.h>
 
 void main(char *args) {
 	struct dirent entry;

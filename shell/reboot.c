@@ -1,7 +1,6 @@
-#include "cedos.h"
-#include "stdio.h"
+#include <stdio.h>
 
-#include <stdint.h>
+#include <cedos/kernel.h>
 
 void main(char *args) {
 	(void)args;

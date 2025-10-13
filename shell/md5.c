@@ -1,6 +1,7 @@
-#include "cedos.h"
-#include "stdio.h"
-#include "string.h"
+#include <stdio.h>
+#include <string.h>
+
+#include <cedos/file.h>
 
 const uint32_t K[64] = {
     0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee,

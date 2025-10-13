@@ -1,11 +1,10 @@
-#include "cedos.h"
-#include "stdio.h"
-
 #include <stdint.h>
-#include "stdlib.h"
-#include "string.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#include "cedos.h"
+#include <cedos/process.h>
+#include <cedos/time.h>
 
 void main(char *args) {
     if (args == NULL || strlen(args) == 0) {

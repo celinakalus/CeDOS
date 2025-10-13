@@ -1,8 +1,9 @@
-#include "cedos.h"
-#include "stdio.h"
-#include "string.h"
-
 #include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <cedos/process.h>
+#include <cedos/time.h>
 
 void main(char *args) {
     char buffer[81];

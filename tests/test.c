@@ -2,7 +2,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include "cedos.h"
+#include <cedos/file.h>
+#include <cedos/kernel.h>
+#include <cedos/process.h>
 
 #include "string.h"
 #include "tap.h"

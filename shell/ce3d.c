@@ -1,7 +1,8 @@
-#include <cedos.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include <cedos/kernel.h>
 
 #define GMODE_TEXT 0x02
 #define GMODE_VIDEO 0x13

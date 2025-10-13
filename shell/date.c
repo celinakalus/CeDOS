@@ -1,7 +1,7 @@
-#include "cedos.h"
-#include "stdio.h"
-
 #include <stdint.h>
+#include <stdio.h>
+
+#include <cedos/time.h>
 
 void main(char *args) {
     datetime_t now;
