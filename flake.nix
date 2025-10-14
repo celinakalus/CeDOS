@@ -13,6 +13,7 @@
 					ninja
 					genimage
 					qemu
+					mdbook
 					(python3.withPackages (ps: with ps; [ pypng ]))
 				];
 
