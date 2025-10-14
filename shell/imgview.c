@@ -6,8 +6,8 @@
 #include <cedos/file.h>
 #include <cedos/kernel.h>
 
-#include "imgbuf.h"
-#include "bitmap.h"
+#include <cg/imgbuf.h>
+#include <cg/bitmap.h>
 
 
 #define GMODE_TEXT 0x02

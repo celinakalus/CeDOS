@@ -268,9 +268,12 @@ add_library(cg STATIC
 	${LIBCG_SRC}
 )
 
+target_include_directories(cg SYSTEM PUBLIC
+	include/
+)
+
 target_include_directories(cg PRIVATE
 	libcg/
-	include/
 	include/cstd/
 	common/
 )
