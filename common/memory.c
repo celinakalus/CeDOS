@@ -1,8 +1,8 @@
 #include <stddef.h>
 #include <string.h>
-#include <assert.h>
 
-#include "memory.h"
+#include "common/assert.h"
+#include "common/memory.h"
 
 struct memblock {
     struct memblock *next;

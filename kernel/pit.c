@@ -1,5 +1,5 @@
 #include "pit.h"
-#include "assembly.h"
+#include "common/assembly.h"
 #include "pic.h"
 
 #define PIT_ACCESS_MODE_LO_HI (0b11 << 4)

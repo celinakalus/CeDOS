@@ -1,6 +1,6 @@
 #include "paging.h"
-#include "linker.h"
-#include "string.h"
+#include "common/linker.h"
+#include <string.h>
 
 
 void *create_kernel_environment() {

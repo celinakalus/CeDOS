@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 #include "file.h"
-#include "list.h"
-#include "string.h"
+#include "common/list.h"
+#include <string.h>
 
 #define DEVFS_NAME_LENGTH (32)
 

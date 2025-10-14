@@ -3,8 +3,8 @@
 #include "pic.h"
 #include "core.h"
 #include "sched/sched.h"
-#include "memory.h"
-#include "assembly.h"
+#include "common/memory.h"
+#include "common/assembly.h"
 
 #define PS2_DATA				0x60
 #define PS2_COMMAND				0x64

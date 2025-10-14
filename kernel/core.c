@@ -1,6 +1,6 @@
 #include "core.h"
 #include "drivers/console.h"
-#include "assembly.h"
+#include "common/assembly.h"
 
 CON_DRIVER *core_con;
 

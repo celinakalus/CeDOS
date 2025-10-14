@@ -1,10 +1,10 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#include "string.h"
+#include <string.h>
 
-#include "fat12.h"
-#include "assembly.h"
+#include "common/fat12.h"
+#include "common/assembly.h"
 
 #define SERIAL_PORT (0x3F8)
 

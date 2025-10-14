@@ -1,15 +1,15 @@
 #include "drivers/graphics.h"
-#include "assembly.h"
+#include "common/assembly.h"
 #include "core.h"
 #include "devfs.h"
 #include "file.h"
 #include "mm/paging.h"
-#include "memory.h"
+#include "common/memory.h"
 
-#include "string.h"
-#include "linker.h"
-#include "assert.h"
-#include "utils.h"
+#include <string.h>
+#include "common/linker.h"
+#include "common/assert.h"
+#include "common/utils.h"
 
 #include <stdint.h>
 #include <stddef.h>

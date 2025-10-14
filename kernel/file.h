@@ -2,8 +2,10 @@
 #define FILE_H
 
 #include <stdint.h>
+#include <string.h>
+#include <sys/types.h>
 
-#include "list.h"
+#include "common/list.h"
 
 #include "mm/paging.h"
 

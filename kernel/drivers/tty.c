@@ -1,6 +1,6 @@
 #include "console.h"
 #include "file.h"
-#include "memory.h"
+#include "common/memory.h"
 #include "drivers/tty.h"
 
 #include "drivers/console.h"

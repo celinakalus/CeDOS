@@ -6,7 +6,7 @@
 #include <cedos/kernel.h>
 #include <cedos/process.h>
 
-#include "string.h"
+#include <string.h>
 #include "tap.h"
 
 static void test_file_seek_tell(int fd, const char *filename) {

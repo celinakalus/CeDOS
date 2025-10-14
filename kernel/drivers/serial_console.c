@@ -1,12 +1,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "assembly.h"
+#include "common/assembly.h"
 #include "devfs.h"
 #include "drivers/console.h"
-#include "string.h"
-#include "utils.h"
-#include "memory.h"
+#include <string.h>
+#include "common/utils.h"
+#include "common/memory.h"
 #include <sched/sched.h>
 
 #define DATA_REG(port) (port + 0x00)

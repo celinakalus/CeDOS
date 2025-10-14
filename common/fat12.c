@@ -1,9 +1,8 @@
-#include "fat12.h"
-
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
+#include <string.h>
 
-#include "string.h"
+#include "common/fat12.h"
 
 typedef struct {
 	char jmp[3];

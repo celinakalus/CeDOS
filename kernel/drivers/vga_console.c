@@ -1,7 +1,9 @@
+#include <string.h>
+
+#include "common/linker.h"
+#include "common/assembly.h"
+
 #include "drivers/console.h"
-#include "linker.h"
-#include "assembly.h"
-#include "string.h"
 
 #define VGA_TEXTMODE_COLUMNS 80
 #define VGA_TEXTMODE_LINES 25

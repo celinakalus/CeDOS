@@ -6,7 +6,7 @@
 #define PAGING_H
 
 #include <stdint.h>
-#include "string.h"
+#include <string.h>
 
 //! Number of entries within a page table/directory.
 #define PAGE_ENTRY_COUNT (uint32_t)(1 << 10)

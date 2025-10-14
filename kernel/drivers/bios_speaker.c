@@ -1,6 +1,6 @@
 #include "drivers/speaker.h"
 #include "pit.h"
-#include "assembly.h"
+#include "common/assembly.h"
 
 #include <stdint.h>
 

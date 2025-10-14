@@ -209,6 +209,8 @@ add_executable(boot.elf
 
 target_include_directories(boot.elf PRIVATE
 	boot/
+	include/
+	include/cstd/
 	common/
 )
 
@@ -229,6 +231,8 @@ add_executable(kernel.elf
 
 target_include_directories(kernel.elf PRIVATE
 	kernel/
+	include/
+	include/cstd/
 	common/
 )
 

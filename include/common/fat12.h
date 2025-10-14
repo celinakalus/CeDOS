@@ -1,7 +1,7 @@
 #ifndef FAT12_H
 #define FAT12_H
 
-#include "string.h"
+#include <string.h>
 #include <stdint.h>
 #include <stddef.h>
 

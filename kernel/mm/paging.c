@@ -1,7 +1,7 @@
 #include "mm/paging.h"
 #include "mm/page_allocator.h"
-#include "linker.h"
-#include "string.h"
+#include "common/linker.h"
+#include <string.h>
 #include "interrupts.h"
 #include "core.h"
 

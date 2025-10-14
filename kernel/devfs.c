@@ -4,10 +4,10 @@
 #include "devfs.h"
 #include "core.h"
 #include "file.h"
-#include "list.h"
-#include "utils.h"
-#include "assert.h"
-#include "memory.h"
+#include "common/list.h"
+#include "common/utils.h"
+#include "common/assert.h"
+#include "common/memory.h"
 
 struct devfs_node root = {
 	.sub_nodes = LIST_INIT(),

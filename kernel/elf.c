@@ -6,9 +6,9 @@
 #include "mm/paging.h"
 #include "sched/process.h"
 
-#include "memory.h"
+#include "common/memory.h"
 
-#include "assert.h"
+#include "common/assert.h"
 
 #ifdef DEBUG
 #define PRINT_DBG(...) printk("[" __FILE__ "] " __VA_ARGS__)

@@ -8,7 +8,7 @@
 #include "sched/process.h"
 
 #include "mm/paging.h"
-#include "memory.h"
+#include "common/memory.h"
 
 #include "interrupts.h"
 #include "syscall.h"
@@ -22,9 +22,9 @@
 #include "file.h"
 #include "fat.h"
 
-#include "linker.h"
-#include "assert.h"
-#include "string.h"
+#include "common/linker.h"
+#include "common/assert.h"
+#include <string.h>
 
 #define _STRINGIFY(string) #string
 #define STRINGIFY(string) _STRINGIFY(string)

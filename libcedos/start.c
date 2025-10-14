@@ -1,8 +1,8 @@
-#include "assembly.h"
+#include "common/assembly.h"
 
 #include <stdint.h>
 
-#include "memory.h"
+#include "common/memory.h"
 
 extern void main(char *args);
 

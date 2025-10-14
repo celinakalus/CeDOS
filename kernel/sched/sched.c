@@ -3,7 +3,7 @@
 #include "sched/sched_strats.h"
 
 #include "mm/paging.h"
-#include "memory.h"
+#include "common/memory.h"
 
 #include "drivers/console.h"
 #include "drivers/speaker.h"
@@ -17,8 +17,8 @@
 #include "alarm.h"
 #include "time.h"
 
-#include "assembly.h"
-#include "assert.h"
+#include "common/assembly.h"
+#include "common/assert.h"
 
 #define KERNEL_PRIVATE_STACK (void*)(0xC0600000)
 #define USER_STACK (void*)(0xC0000000)

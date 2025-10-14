@@ -1,12 +1,12 @@
 #include "file.h"
 #include "fat.h"
-#include "string.h"
-#include "assert.h"
+#include <string.h>
+#include "common/assert.h"
 #include "core.h"
 
-#include "memory.h"
-#include "fat12.h"
-#include "utils.h"
+#include "common/memory.h"
+#include "common/fat12.h"
+#include "common/utils.h"
 
 #include <stdint.h>
 

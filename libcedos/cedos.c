@@ -5,7 +5,7 @@
 #include <cedos/process.h>
 #include <cedos/time.h>
 
-#include "assembly.h"
+#include "common/assembly.h"
 
 int yield() {
     volatile uint32_t res = 0;

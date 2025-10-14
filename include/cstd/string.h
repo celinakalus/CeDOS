@@ -6,18 +6,13 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <sys/types.h>
 
 #define WHITESPACE(c) ((c) == ' ' || (c) == '\t')
 #define IS_UPPER(c) ((c) >= 'A' && (c) <= 'Z')
 #define IS_LOWER(c) ((c) >= 'a' && (c) <= 'z')
 #define TO_UPPER(c) (IS_LOWER(c) ? (c) - 'a' + 'A' : c)
 #define TO_LOWER(c) (IS_UPPER(c) ? (c) - 'A' + 'a' : c)
-
-/*!
- * Unsigned integral type.
- */
-typedef uint32_t size_t;
-typedef int64_t ssize_t;
 
 /*!
  * Copies a block of memory.

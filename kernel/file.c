@@ -1,18 +1,18 @@
 #include "file.h"
 #include "fat.h"
-#include "list.h"
+#include "common/list.h"
 #include "pipe.h"
 
 #include "drivers/tty.h"
 #include "core.h"
 
-#include "memory.h"
+#include "common/memory.h"
 
-#include "list.h"
+#include "common/list.h"
 
 #include "sched/sched.h"
 #include "sched/process.h"
-#include "string.h"
+#include <string.h>
 
 #include "devfs.h"
 
