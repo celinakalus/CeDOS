@@ -94,6 +94,14 @@ function(cedos_add_executable image_target executable_target)
 	)
 endfunction()
 
+function(cedos_include_std target)
+	set(CEDOS_ROOT $ENV{CEDOS_ROOT})
+
+	target_include_directories(${target} PRIVATE
+		include/cstd/
+	)
+endfunction()
+
 execute_process(
 	COMMAND git describe --abbrev=6 --dirty --always --tags
 	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
