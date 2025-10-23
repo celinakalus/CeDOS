@@ -35,3 +35,20 @@ void list_prepend(struct list *list, struct list_node *node) {
 		new_second->prev = node;
 	}
 }
+
+void list_remove(struct list *list, struct list_node *node) {
+	struct list_node *prev = node->prev;
+	struct list_node *next = node->next;
+
+	if (prev != NULL) {
+		prev->next = next;
+	} else {
+		list->first = next;
+	}
+
+	if (next != NULL) {
+		next->prev = prev;
+	} else {
+		list->last = prev;
+	}
+}
