@@ -323,3 +323,9 @@ configure_file(
 	COPYONLY
 )
 
+# add run target for convenience
+add_custom_target(run
+	COMMAND ${CMAKE_CURRENT_BINARY_DIR}/run.sh
+	DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/run.sh cedos.img
+)
+
