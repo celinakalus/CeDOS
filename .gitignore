@@ -3,6 +3,7 @@ log/*
 logs/*
 docs/*
 book/
+result
 *.img
 *.o
 *.bin
