@@ -42,6 +42,7 @@ if [ -f "${CEDOS_IMAGE}" ]; then
 	echo "Using image file ${CEDOS_IMAGE}."
 else
 	echo "CeDOS image file not found: ${CEDOS_IMAGE}. Try -h for help."
+	exit -1
 fi
 
 echo "Writing logs to ${LOGS_DIR}."
@@ -54,11 +55,11 @@ QEMU_ARGS="${QEMU_ARGS} -serial telnet:localhost:4444,server,nowait"
 QEMU_ARGS="${QEMU_ARGS} -monitor stdio -no-reboot"
 QEMU_ARGS="${QEMU_ARGS} -d int,cpu_reset,exec,in_asm"
 
-if [ ! -z "$QEMU_VNC" ]; then
+if [ ! -z "${QEMU_VNC}" ]; then
 	QEMU_ARGS="${QEMU_ARGS} -vnc :0"
 fi
 
-if [ -z "$QEMU_NOGRAPHIC" ]; then
+if [ -z "${QEMU_NOGRAPHIC}" ]; then
 	QEMU_ARGS="${QEMU_ARGS} -vga std"
 else
 	QEMU_ARGS="${QEMU_ARGS} -nographic"
