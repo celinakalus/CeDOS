@@ -316,3 +316,10 @@ target_include_directories(imgview AFTER PRIVATE
 )
 target_compile_options(ce3d PRIVATE -mhard-float)
 
+# copy run.sh into build tree
+configure_file(
+	${CMAKE_CURRENT_SOURCE_DIR}/run.sh
+	${CMAKE_CURRENT_BINARY_DIR}/run.sh
+	COPYONLY
+)
+
