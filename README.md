@@ -15,34 +15,51 @@ Easiest way to get these is to use the nix development shell:
 nix develop
 ```
 
-## Make commands
+You may even use `nix build` for building and `nix run` for running with QEMU,
+if you like; However, since Nix builds are inherently made to be reproducible,
+the resulting image file will not be writeable and QEMU will run in snapshot
+mode, discarding all changes to the image during execution (if there are any).
 
-### Build
+## Development
+
+CeDOS is built using CMake and Ninja:
 
 ```shell
-mkdir -p build/
-cd build/
-cmake -GNinja ..
-ninja
+cmake -GNinja -Bbuild/ .
+ninja -C build/
 ```
 
 The image is put into `build/images/cedos.img` and can be flashed onto a
 bootable storage device or run in QEMU.
 
-### Run (in QEMU)
+For QEMU, there is a convenience script `run.sh` that pre-sets all necessary
+QEMU arguments for CeDOS and allows for some basic options (See `run.sh -h`).
+The script is copied into the build tree and a `run` target is added, allowing
+you to run QEMU easily:
 
 ```shell
-./run.sh build/images/cedos.img
+./build/run.sh
+
+# or, equivalently
+ninja -C build/ run
 ```
 
-### Clear output directories
+`run.sh` optionally lets you specify which image to boot:
 
 ```shell
-cd build/
-ninja clean
+./build/run.sh path/to/cedos.img
 ```
 
-### Run tests
+You can clean a build tree using the `clean` target:
+
+```shell
+ninja -C build/ clean
+```
+
+## Test Suite
+
+For the test suite, the image is configured differently from the default image,
+so a test script `test.sh` is supplied for convenience.
 
 ```shell
 cd build/
