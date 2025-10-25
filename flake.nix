@@ -7,6 +7,7 @@
 		let
 			system = "x86_64-linux";
 			pkgs = nixpkgs.legacyPackages.${system};
+			stdenv = pkgs.stdenv;
 			dependencies = with pkgs; [
 					pkgsCross.i686-embedded.buildPackages.gcc
 					cmake
@@ -14,6 +15,8 @@
 					genimage
 					qemu
 					mdbook
+					dosfstools
+					mtools
 					(python3.withPackages (ps: with ps; [ pypng ]))
 				];
 
@@ -27,12 +30,49 @@
 						'';
 				};
 
-			packages.${system}.docker = pkgs.dockerTools.buildImage {
-					name = "cedos-docker";
-					copyToRoot = pkgs.buildEnv {
-						name = "cedos-docker-root";
-						paths = dependencies;
+			packages.${system} = {
+				docker =
+					pkgs.dockerTools.buildImage {
+						name = "cedos-docker";
+						copyToRoot = pkgs.buildEnv {
+							name = "cedos-docker-root";
+							paths = dependencies;
+						};
 					};
+
+				cedos =
+					stdenv.mkDerivation {
+						pname = "CeDOS";
+						version = "0.1";
+						src = ./.;
+						nativeBuildInputs = dependencies;
+						configurePhase =
+							''
+								echo ${self.outPath}
+								ls ${self.outPath}
+								export CMAKE_TOOLCHAIN_FILE="${self.outPath}/cmake/i686-elf-toolchain.cmake"
+								${pkgs.cmake}/bin/cmake -GNinja -B"$out" .
+							'';
+						buildPhase =
+							''
+								${pkgs.ninja}/bin/ninja -C "$out"
+							'';
+						installPhase =
+							''
+								cp $out/images/cedos.img $out
+							'';
+					};
+
+				default = self.packages."${system}".cedos;
+			};
+
+			apps."${system}" = {
+				qemu = {
+					type = "app";
+					program = "${self.packages."${system}".cedos}/run.sh";
 				};
+
+				default = self.apps."${system}".qemu;
+			};
 		};
 }
