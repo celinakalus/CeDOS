@@ -5,6 +5,7 @@
 #include "sched/sched.h"
 #include "common/memory.h"
 #include "common/assembly.h"
+#include "devfs.h"
 
 #define PS2_DATA				0x60
 #define PS2_COMMAND				0x64
@@ -48,6 +49,16 @@ KB_DRIVER ps2_kb = {
     ps2_kb_readc
 };
 
+static struct devfs_file *tty_ps2_open(struct devfs_device *);
+static ssize_t tty_ps2_read(struct devfs_file *, void *, size_t);
+
+static struct devfs_ops tty_ps2_devfs_ops = {
+	.open = tty_ps2_open,
+	.read = tty_ps2_read,
+};
+
+static struct devfs_device tty_ps2_devfs = DEVFS_DEVICE("tty-ps2", &tty_ps2_devfs_ops);
+
 uint8_t *buffer;
 volatile uint32_t buffer_head, buffer_tail;
 
@@ -81,32 +92,34 @@ __attribute__((interrupt)) void keyboard_int_handler(INTERRUPT_FRAME *frame) {
 }
 
 int ps2_kb_init(void) {
-    buffer_head = 0;
-    buffer_tail = 0;
+	buffer_head = 0;
+	buffer_tail = 0;
 
-    buffer = malloc(BUFFER_LENGTH);
+	buffer = malloc(BUFFER_LENGTH);
 
-    // clear incoming data
-    inb(PS2_DATA);
+	// clear incoming data
+	inb(PS2_DATA);
 
-    nop(); nop(); nop(); nop();
+	nop(); nop(); nop(); nop();
 
-    // get keyboard configuration
-    outb(PS2_READ_CONF, PS2_COMMAND);
-    nop(); nop(); nop(); nop();
-    uint8_t conf = inb(PS2_DATA);
+	// get keyboard configuration
+	outb(PS2_READ_CONF, PS2_COMMAND);
+	nop(); nop(); nop(); nop();
+	uint8_t conf = inb(PS2_DATA);
 
-    // set keyboard configuration
-    conf = (conf | 0x01) & 0x75;
-    outb(PS2_WRTE_CONF, PS2_COMMAND);
-    nop(); nop(); nop(); nop();
-    outb(conf, PS2_DATA);
+	// set keyboard configuration
+	conf = (conf | 0x01) & 0x75;
+	outb(PS2_WRTE_CONF, PS2_COMMAND);
+	nop(); nop(); nop(); nop();
+	outb(conf, PS2_DATA);
 
-    install_interrupt(PIC1_IRQ(0x01), keyboard_int_handler, 0x18, INT_GATE);
+	install_interrupt(PIC1_IRQ(0x01), keyboard_int_handler, 0x18, INT_GATE);
 
-    pic_unmask_interrupt(0x01);
+	pic_unmask_interrupt(0x01);
 
-    return 1;
+	devfs_register_device(&tty_ps2_devfs, NULL);
+
+	return 1;
 }
 
 int ps2_kb_readc(void) {
@@ -117,16 +130,49 @@ int ps2_kb_readc(void) {
     }
 }
 
-size_t ps2_kb_read(int fd, char *buffer, size_t size) {
-    size_t res;
+static struct devfs_file *tty_ps2_open(struct devfs_device *device)
+{
+	(void)device;
 
-	(void)fd;
-
-    for (res = 0; res < size; res++) {
-        if (buffer_empty()) { break; }
-
-        buffer[res] = buffer_dequeue();
-    }
-
-    return res;
+	return malloc(sizeof(struct devfs_file));
 }
+
+static ssize_t tty_ps2_read(struct devfs_file *file, void *buffer, size_t size) {
+	ssize_t i = 0;
+	static int state = 0;
+	static char next[2];
+	char *cbuf = buffer;
+
+	(void)file;
+
+	while (i < size) {
+		if (state > 0) {
+			cbuf[i++] = next[--state];
+			continue;
+		}
+		char table[] = {
+			'^', 0x1B, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '\\', '`', 0x08,
+			'\t', 'q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p', '?', '+', '\n',
+			0, 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', '/', '?', '#',
+			0, '<', 'y', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '-', 0, 0, 0, ' ',
+			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'A' };
+		int scancode = ps2_kb_readc();
+		if (scancode < 0) {
+			break;
+		} else if (scancode <= 60) {
+			char c = scancode <= 60 ? table[scancode] : 0;
+			if (c == 0) { continue; }
+			cbuf[i++] = c;
+		} else if (scancode == 0xE0) {
+			scancode = ps2_kb_readc();
+			if (scancode > 0x48 || table[scancode] == 0) { continue; }
+			cbuf[i++] = '^';
+			next[1] = '[';
+			next[0] = table[scancode];
+			state = 2;
+		}
+	}
+
+	return i;
+}
+
