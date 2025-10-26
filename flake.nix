@@ -17,6 +17,7 @@
 					mdbook
 					dosfstools
 					mtools
+					gdb
 					(python3.withPackages (ps: with ps; [ pypng ]))
 				];
 
