@@ -102,6 +102,10 @@ static void test_dual_file_read(int fd1, int fd2, const char *filename) {
 void main(char *args) {
 	(void)args;
 
+	/* test has no init, so we must open our own stdin/stdout */
+	sc_file_openat(0, "/dev/tty-com1", 0);
+	sc_file_openat(1, "/dev/tty-com1", 0);
+
 	plan("basic_test", 29);
 
 	int pid = 0;
