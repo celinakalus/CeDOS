@@ -37,40 +37,40 @@
 
 
 int os_init(void) {
-    core_init();
-    printk("Core functions initialized.\n");
+	core_init();
+	printk("Core functions initialized.\n");
 
-	printk("Initializing VGA console...");
-	vga_con.init();
+	printk("Initializing PIC...");
+	pic_init();
 	printk("done.\n");
 
-    printk("Initializing PIC...");
-    pic_init();
-    printk("done.\n");
+	printk("Initializing PIT...");
+	pit_init();
+	printk("done.\n");
 
-    printk("Initializing PIT...");
-    pit_init();
-    printk("done.\n");
-    
-    printk("Initializing interrupts...");
-    interrupts_init();
-    printk("done.\n");
+	printk("Initializing interrupts...");
+	interrupts_init();
+	printk("done.\n");
 
-    printk("Setting up paging...");
-    paging_init();
-    printk("done.\n");
+	printk("Setting up paging...");
+	paging_init();
+	printk("done.\n");
 
-    printk("Activating interrupts...");
-    sti();
-    printk("done.\n");
+	printk("Activating interrupts...");
+	sti();
+	printk("done.\n");
 
-    printk("Initiallizing malloc...");
-    malloc_init((void*)(0xC0400000u), (void*)(0xC0800000u));
-    printk("done.\n");
+	printk("Initiallizing malloc...");
+	malloc_init((void*)(0xC0400000u), (void*)(0xC0800000u));
+	printk("done.\n");
 
 	printk("Initiallizing devfs...");
 	devfs_init();
 	serial_devfs_init();
+	printk("done.\n");
+
+	printk("Initializing VGA console...");
+	vga_con.init();
 	printk("done.\n");
 
     printk("Installing syscalls...");
