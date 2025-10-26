@@ -57,87 +57,77 @@ void sched_idle(char *args) {
  * Spawn a new process and returns its process ID.
  */
 PROCESS_ID sched_spawn(const char *name, char *args, int flags) {
-    crit_enter();
+	(void)flags;
 
-    PRINT_DBG("process name: %s\n", name);
-    PRINT_DBG("process args: %s\n", args);
-    PRINT_DBG("process flags: %i\n", flags);
+	crit_enter();
 
-    int fd = file_open(name, 0);
-    if (fd == -1) { return -1; }
+	PRINT_DBG("process name: %s\n", name);
+	PRINT_DBG("process args: %s\n", args);
+	PRINT_DBG("process flags: %i\n", flags);
 
-    PHYS_ADDR page_dir = create_empty_page_dir();
+	int fd = file_open(name, 0);
+	if (fd == -1) { return -1; }
 
-    // set process context
-    PROCESS *p = get_slot();
-    p->page_dir = page_dir;
-    p->ebp = USER_STACK;
-    p->esp = USER_STACK - sizeof(SCHED_FRAME);
-    p->eflags = PROCESS_STD_EFLAGS;
-    p->entry = (PROCESS_MAIN*)(0xDEADBEEF);
-    p->eip = sched_dispatcher;
+	PHYS_ADDR page_dir = create_empty_page_dir();
 
-	int new_stdin, new_stdout;
-    if (flags != 0) {
-        new_stdin = (int)(flags & 0xFF);
-        new_stdout = (int)(flags >> 8);
-    } else {
-        new_stdin = 0;
-        new_stdout = 1;
-    }
+	// set process context
+	PROCESS *p = get_slot();
+	p->page_dir = page_dir;
+	p->ebp = USER_STACK;
+	p->esp = USER_STACK - sizeof(SCHED_FRAME);
+	p->eflags = PROCESS_STD_EFLAGS;
+	p->entry = (PROCESS_MAIN*)(0xDEADBEEF);
+	p->eip = sched_dispatcher;
 
 	if (current_pid > 0) {
 		PROCESS *cur = get_process(current_pid);
-		p->file_table[0] = cur->file_table[new_stdin];
-		p->file_table[1] = cur->file_table[new_stdout];
+		p->file_table[0] = cur->file_table[0];
+		p->file_table[1] = cur->file_table[1];
+		p->file_table[2] = cur->file_table[2];
 		printk("process '%s': using %p, %p\n", name, p->file_table[0], p->file_table[1]);
-	} else {
-		p->file_table[0] = get_stdin();
-		p->file_table[1] = get_stdout();
-		printk("process '%s': using default stdio\n", name);
 	}
 
-    // TODO: implement with malloc
-    strcpy(p->name_buf, name);
+	// TODO: implement with malloc
+	strcpy(p->name_buf, name);
 
-    if (args == 0) {
-        p->args_buf[0] = 0;
-    } else {
-        strcpy(p->args_buf, args);
-    }
+	if (args == 0) {
+		p->args_buf[0] = 0;
+	} else {
+		strcpy(p->args_buf, args);
+	}
 
 	p->name = (const char*)&(p->name_buf);
 	p->args = (char*)&(p->args_buf);
 
-    PROCESS_ID pid = add_process(p, current_pid);
-    p->id = pid;
+	PROCESS_ID pid = add_process(p, current_pid);
+	p->id = pid;
 
-    // setup stack
-    static SCHED_FRAME frame;
-    frame.eax = frame.ebx = frame.ecx = frame.edx = 0;
-    frame.esi = frame.edi = 0;
-    frame.ebp = (uint32_t)(p->ebp);
-    frame.esp = (uint32_t)(p->esp);
-    frame.eflags = p->eflags;
-    frame.cs = 0x18;
-    frame.eip = (uint32_t)(p->eip);
+	// setup stack
+	static SCHED_FRAME frame;
+	frame.eax = frame.ebx = frame.ecx = frame.edx = 0;
+	frame.esi = frame.edi = 0;
+	frame.ebp = (uint32_t)(p->ebp);
+	frame.esp = (uint32_t)(p->esp);
+	frame.eflags = p->eflags;
+	frame.cs = 0x18;
+	frame.eip = (uint32_t)(p->eip);
 
-    // load stack
+	// load stack
 	size_t copylen = copy_to_pdir(&frame, sizeof(frame), p->page_dir, p->esp);
 	assert(copylen == sizeof(frame));
 
-    // save stack checksum
-    stack_compute_checksum(&(p->checksum), &frame, &(&frame)[1]);
+	// save stack checksum
+	stack_compute_checksum(&(p->checksum), &frame, &(&frame)[1]);
 
-    /* TODO: check if code exists at entry point */
+	/* TODO: check if code exists at entry point */
 
-    // start the process
-    p->state = PSTATE_READY;
-    p->starvation = 0;
+	// start the process
+	p->state = PSTATE_READY;
+	p->starvation = 0;
 
-    crit_exit();
+	crit_exit();
 
-    return pid;
+	return pid;
 }
 
 
