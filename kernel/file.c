@@ -3,7 +3,6 @@
 #include "common/list.h"
 #include "pipe.h"
 
-#include "drivers/tty.h"
 #include "core.h"
 
 #include "common/memory.h"
@@ -27,39 +26,7 @@
 struct list file_list = LIST_INIT();
 int next_free = 0;
 
-struct file *stdin_file, *stdout_file, *fat_root_file, *pipe_file;
-
-struct file *get_stdin(void) {
-	return stdin_file;
-}
-
-struct file *get_stdout(void) {
-	return stdout_file;
-}
-
 int file_init() {
-	stdin_file = malloc(sizeof(struct file));
-	stdin_file->fops = &tty_fops;
-	stdin_file->stdio_id = 0;
-	list_append(&file_list, &(stdin_file->node));
-
-	stdout_file = malloc(sizeof(struct file));
-	stdout_file->fops = &tty_fops;
-	stdout_file->stdio_id = 1;
-	list_append(&file_list, &(stdout_file->node));
-
-	// FAT root
-	fat_root_file = malloc(sizeof(struct file));
-	fat_root_file->fops = &FAT_fops;
-	fat_root_file->stdio_id = 0;
-	list_append(&file_list, &(fat_root_file->node));
-
-	// pipe
-	pipe_file = malloc(sizeof(struct file));
-	pipe_file->fops = &pipe_fops;
-	pipe_file->stdio_id = 0;
-	list_append(&file_list, &(pipe_file->node));
-
 	return 0;
 }
 

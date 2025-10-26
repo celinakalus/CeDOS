@@ -80,7 +80,4 @@ int file_dir_next(int fd, int index, struct dirent *entry);
 off_t file_lseek(int fd, off_t offset, int whence);
 off_t file_tell(int fd);
 
-struct file *get_stdin(void);
-struct file *get_stdout(void);
-
 #endif
