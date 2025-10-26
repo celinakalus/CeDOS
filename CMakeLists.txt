@@ -223,6 +223,7 @@ target_include_directories(boot.elf PRIVATE
 )
 
 target_compile_options(boot.elf PRIVATE
+	-g
 	-Os
 )
 
@@ -245,6 +246,7 @@ target_include_directories(kernel.elf PRIVATE
 )
 
 target_compile_options(kernel.elf PRIVATE
+	-g
 	-DCEDOS_TTY_CON=${CEDOS_TTY_CON}
 	-DCEDOS_INIT_EXE=${CEDOS_INIT_EXE}
 )
