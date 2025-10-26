@@ -1,9 +1,13 @@
 #include <string.h>
+#include <sys/types.h>
 
 #include "common/linker.h"
 #include "common/assembly.h"
+#include "common/memory.h"
 
 #include "drivers/console.h"
+
+#include <devfs.h>
 
 #define VGA_TEXTMODE_COLUMNS 80
 #define VGA_TEXTMODE_LINES 25
@@ -38,6 +42,16 @@ void vga_con_clear_all(void);
 void vga_con_clear_line(int mode);
 void vga_con_newline(void);
 void vga_con_backspace(void);
+
+static struct devfs_file *tty_vga_open(struct devfs_device *);
+static ssize_t tty_vga_write(struct devfs_file *, const void *, size_t);
+
+static struct devfs_ops my_devfs_ops = {
+	.open = tty_vga_open,
+	.write = tty_vga_write,
+};
+
+static struct devfs_device tty_vga_devfs = DEVFS_DEVICE("tty-vga", &my_devfs_ops);
 
 CON_DRIVER vga_con = {
     "VGA console",
@@ -107,17 +121,19 @@ void enable_cursor(void) {
 }
 
 int vga_con_init(void) {
-    vga_con_clear(2);
-    
-    enable_cursor();
-    set_cursor(line, column);
-    
-    for (uint32_t i = 0; i < 320 * 200; i++) {
-        uint8_t* disp = (uint8_t*)0xA0000;
-        disp[i] = (uint8_t)i;
-    }
-    
-    return 1;
+	vga_con_clear(2);
+
+	enable_cursor();
+	set_cursor(line, column);
+
+	for (uint32_t i = 0; i < 320 * 200; i++) {
+		uint8_t* disp = (uint8_t*)0xA0000;
+		disp[i] = (uint8_t)i;
+	}
+
+	devfs_register_device(&tty_vga_devfs, NULL);
+
+	return 1;
 }
 
 void vga_con_write_c(const char c) {
@@ -286,3 +302,18 @@ void vga_con_backspace(void) {
     set_char(0);
     set_cursor(line, column);
 }
+
+static struct devfs_file *tty_vga_open(struct devfs_device *device)
+{
+	(void)device;
+
+	return malloc(sizeof(struct devfs_file));
+}
+
+static ssize_t tty_vga_write(struct devfs_file *file, const void *buffer, size_t size)
+{
+	(void)file;
+	vga_con_write_n(buffer, size);
+	return size;
+}
+
