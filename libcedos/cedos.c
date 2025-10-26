@@ -106,7 +106,13 @@ void sleep(int msec) {
 }
 
 int time_now(datetime_t *buffer) {
-    volatile uint32_t res = 0;
-    interrupt(0x30, res, 16, buffer, 0, 0);
+	volatile uint32_t res = 0;
+	interrupt(0x30, res, 16, buffer, 0, 0);
+	return 0;
+}
+
+int sc_file_openat(int fd, const char *fname, uint32_t flags) {
+	volatile uint32_t res = 0;
+	interrupt(0x30, res, 17, fd, fname, flags);
 	return 0;
 }
