@@ -19,10 +19,11 @@ be booted, assuming the script is inside the build tree.
 EOF
 }
 
-while getopts nvh opt; do
+while getopts nvhg opt; do
 	case $opt in
 		n) QEMU_NOGRAPHIC="1" ;;
 		v) QEMU_VNC="1" ;;
+		g) QEMU_GDB="1" ;;
 		h) print_help ;;
 	esac
 done
@@ -54,6 +55,10 @@ QEMU_ARGS="${QEMU_ARGS} -m 64 -serial file:${LOGS_DIR}/serial.log"
 QEMU_ARGS="${QEMU_ARGS} -serial telnet:localhost:4444,server,nowait"
 QEMU_ARGS="${QEMU_ARGS} -monitor stdio -no-reboot"
 QEMU_ARGS="${QEMU_ARGS} -d int,cpu_reset,exec,in_asm"
+
+if [ ! -z "${QEMU_GDB}" ]; then
+	QEMU_ARGS="${QEMU_ARGS} -s -S"
+fi
 
 if [ ! -z "${QEMU_VNC}" ]; then
 	QEMU_ARGS="${QEMU_ARGS} -vnc :0"
