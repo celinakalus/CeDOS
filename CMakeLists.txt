@@ -116,7 +116,7 @@ set(CEDOS_TTY_CON serial_con)
 set(CEDOS_INIT_EXE "/bin/test")
 else()
 set(CEDOS_TTY_CON vga_con)
-set(CEDOS_INIT_EXE "/bin/shelf")
+set(CEDOS_INIT_EXE "/bin/init")
 endif()
 
 list(APPEND COMMON_SRC
@@ -198,6 +198,7 @@ list(APPEND SHELL_APPS
 	md5
 	cat
 	ce3d
+	init
 )
 
 list(APPEND TEST_APPS
