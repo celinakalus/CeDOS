@@ -106,7 +106,7 @@ int main(char *args) {
 	sc_file_openat(0, "/dev/tty-com1", 0);
 	sc_file_openat(1, "/dev/tty-com1", 0);
 
-	plan("basic_test", 29);
+	plan("basic_test", 31);
 
 	int pid = 0;
 	const char *filename;
@@ -132,6 +132,12 @@ int main(char *args) {
 
 	ret = process_wait(pid);
 	test_zero(ret, "tree successfully terminated");
+
+	pid = process_spawn("/bin/cat", "/this-file-should-not-exist");
+	test_true(pid > 0, "successfully spawned process");
+
+	ret = process_wait(pid);
+	test_true(ret < 0, "process terminated with error code");
 
 	/* FAT12 driver tests */
 
