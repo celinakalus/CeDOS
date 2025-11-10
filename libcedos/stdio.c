@@ -158,7 +158,7 @@ int sprint_uint(unsigned int value, char *buffer) {
 int sprint_int(int value, char *buffer) {
     if (value < 0) {
         buffer[0] = '-';
-        return sprint_int(-value, buffer++) + 1;
+        return sprint_int(-value, buffer + 1) + 1;
     } else if (value == 0) {
         buffer[0] = '0';
         return 1;
