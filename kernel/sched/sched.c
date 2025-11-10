@@ -278,16 +278,31 @@ int sched_kill(PROCESS_ID pid) {
 }
 
 int sched_wait(PROCESS_ID pid) {
-	assert(pid != current_pid);
+	if (pid == current_pid) {
+		return -1;
+	}
+
+	PROCESS *p = get_process(pid);
+
+	if (p == NULL) {
+		return 0;
+	}
 
 	while (1) {
-		PROCESS *p = get_process(pid);
-		if (p == NULL || p->state == PSTATE_TERMINATED) { break; }
+		if (p->state == PSTATE_TERMINATED) { break; }
 
 		sched_yield();
 	}
 
-	return 0;
+	return p->retval;
+}
+
+void sched_exit(int retval) {
+	PROCESS *p = get_process(current_pid);
+
+	p->retval = retval;
+
+	sched_kill(current_pid);
 }
 
 int sched_start(void) {

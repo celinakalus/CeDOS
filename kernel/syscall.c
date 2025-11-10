@@ -29,6 +29,7 @@ void* SYSCALL_TABLE[] = {
 		[15] = sched_sleep,
 		[16] = time_now,
 		[17] = file_openat,
+		[18] = sched_exit,
 	};
 
 extern void syscall_interrupt(void);

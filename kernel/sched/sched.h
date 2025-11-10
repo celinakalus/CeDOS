@@ -93,8 +93,15 @@ int sched_kill(PROCESS_ID pid);
 /*!
  * Wait for a process to terminate.
  * \param pid Process ID of the process to wait for.
+ * \return Return code of the process.
  */
 int sched_wait(PROCESS_ID pid);
+
+/*!
+ * Exit the current process with some return value.
+ * \param retval Return value of the current process.
+ */
+void sched_exit(int retval);
 
 /*!
  * The scheduler.

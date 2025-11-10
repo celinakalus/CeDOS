@@ -80,6 +80,9 @@ typedef struct __PROCESS {
     //! Current state of the process.
     PROCESS_STATE state;
 
+	//! Return value of process, if terminated
+	int retval;
+
     //! Process priority.
     PROCESS_PRIO priority;
 
