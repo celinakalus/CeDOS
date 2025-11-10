@@ -3,8 +3,10 @@
 
 #include <cedos/process.h>
 
-void main(char *args) {
-    int pid = atoi(args);
+int main(char *args) {
+	int pid = atoi(args);
 
-    process_kill(pid);
+	process_kill(pid);
+
+	return 0;
 }

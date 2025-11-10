@@ -69,7 +69,7 @@ char* read_line() {
 int async[32];
 int async_index;
 
-void main(char *args) {
+int main(char *args) {
 	(void)args;
 
 	printf("\n");
@@ -115,6 +115,7 @@ void main(char *args) {
 		char binary_path[512];
 		sprintf(binary_path, "/bin/%s", buffer);
 		int pid = process_spawn(binary_path, args);
+		int ret;
 
 		if (pid == -1) {
 			printf("File not found: %s\n", buffer);
@@ -123,7 +124,10 @@ void main(char *args) {
 
 			async[async_index++] = pid;
 		} else {
-			process_wait(pid);
+			ret = process_wait(pid);
+			printf("Process %i exited with code %i.\n", pid, ret);
 		}
 	}
+
+	return 0;
 }

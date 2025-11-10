@@ -40,7 +40,7 @@ void tree(const char *path, int level, int fd) {
 		index = next;
 	}
 }
-void main(char *args) {
+int main(char *args) {
 	int fd;
 
 	(void)args;
@@ -53,8 +53,10 @@ void main(char *args) {
 
 	if (fd == -1) {
 		printf("Directory not found: '%s'\n", args);
-		return;
+		return -1;
 	}
 
 	tree("/", 0, fd);
+
+	return 0;
 }

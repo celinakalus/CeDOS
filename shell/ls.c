@@ -3,7 +3,7 @@
 
 #include <cedos/file.h>
 
-void main(char *args) {
+int main(char *args) {
 	struct dirent entry;
 	int index = 0;
 	int fd;
@@ -16,13 +16,13 @@ void main(char *args) {
 
 	if (fd == -1) {
 		printf("Directory not found: '%s'\n", args);
-		return;
+		return -1;
 	}
 
 	while (1) {
 		int next = dir_next(fd, index, &entry);
 
-		if (next == -1) { return; }
+		if (next == -1) { break; }
 
 		if (entry.flags & F_DIRECTORY) {
 			printf("%s/\n", entry.fname);
@@ -31,4 +31,6 @@ void main(char *args) {
 		}
 		index = next;
 	}
+
+	return 0;
 }

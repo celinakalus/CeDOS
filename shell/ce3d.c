@@ -389,14 +389,14 @@ void raster_tri(char *framebuf, const struct vector *v1, const struct vector *v2
 	}
 }
 
-void main(char *args) {
+int main(char *args) {
 	(void)args;
 
 	char *vgabuf = VGA_BUFFER;
 	char *framebuf = malloc(VGA_MODE_13_WIDTH * VGA_MODE_13_HEIGHT);
 
-    // switch video mode and display image
-    graphics_set_mode(GMODE_VIDEO);
+	// switch video mode and display image
+	graphics_set_mode(GMODE_VIDEO);
 
 	struct vector cube[8] = {
 		vect3(0.0f, 0.0f, 0.0f),
@@ -456,5 +456,7 @@ void main(char *args) {
 
 	while (1) {}
 
-    graphics_set_mode(GMODE_TEXT);
+	graphics_set_mode(GMODE_TEXT);
+
+	return 0;
 }

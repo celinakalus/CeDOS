@@ -39,7 +39,7 @@ static void graphics_write_framebuf(const char *data, size_t size) {
 	sc_file_write(fd, data, size);
 }
 
-void main(char *args) {
+int main(char *args) {
 	struct image_buffer imgbuf;
 	int ret;
 
@@ -80,4 +80,6 @@ void main(char *args) {
 	}
 
 	graphics_set_mode(GMODE_TEXT);
+
+	return 0;
 }

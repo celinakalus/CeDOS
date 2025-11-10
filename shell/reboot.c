@@ -2,10 +2,12 @@
 
 #include <cedos/kernel.h>
 
-void main(char *args) {
+int main(char *args) {
 	(void)args;
 
-    printf("Thank you for using CeDOS!\n");
+	printf("Thank you for using CeDOS!\n");
 
-    hard_reset();
+	hard_reset();
+
+	return 0;
 }

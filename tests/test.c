@@ -99,7 +99,7 @@ static void test_dual_file_read(int fd1, int fd2, const char *filename) {
 	test_true(true, "SUCCESS");
 }
 
-void main(char *args) {
+int main(char *args) {
 	(void)args;
 
 	/* test has no init, so we must open our own stdin/stdout */
@@ -174,4 +174,7 @@ void main(char *args) {
 	test_dual_file_read(fd, fd2, filename);
 
 	hard_reset();
+
+	/* never reached */
+	return 0;
 }
