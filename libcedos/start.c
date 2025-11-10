@@ -1,14 +1,17 @@
-#include "common/assembly.h"
-
 #include <stdint.h>
 
+#include "common/assembly.h"
 #include "common/memory.h"
 
-extern void main(char *args);
+#include <cedos/process.h>
 
-int _start(char *args) {
+extern int main(char *args);
+
+void _start(char *args) {
+	int ret = 0;
+
 	malloc_init((void*)0x20000000, (void*)0x30000000);
 
-	main(args);
-	return 0;
+	ret = main(args);
+	process_exit(ret);
 }
