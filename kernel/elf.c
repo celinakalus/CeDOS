@@ -7,8 +7,9 @@
 #include "sched/process.h"
 
 #include "common/memory.h"
-
 #include "common/assert.h"
+
+#include <cedos/file.h>
 
 #ifdef DEBUG
 #define PRINT_DBG(...) printk("[" __FILE__ "] " __VA_ARGS__)

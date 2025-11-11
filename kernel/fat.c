@@ -1,14 +1,16 @@
-#include "file.h"
-#include "fat.h"
 #include <string.h>
-#include "common/assert.h"
-#include "core.h"
+#include <stdint.h>
 
+#include "common/assert.h"
 #include "common/memory.h"
 #include "common/fat12.h"
 #include "common/utils.h"
 
-#include <stdint.h>
+#include <cedos/file.h>
+
+#include "core.h"
+#include "file.h"
+#include "fat.h"
 
 file_operations_t FAT_fops = {
 	.open      = FAT_open,
