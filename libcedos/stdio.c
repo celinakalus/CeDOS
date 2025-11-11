@@ -10,15 +10,21 @@ char user_hex[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 
 
 FILE* fopen(const char* filename, const char* mode) {
 	(void)mode;
-	return (FILE*)(sc_file_open(filename, 0));
+	int fd = sc_file_open(filename, 0);
+
+	if (fd < 0) {
+		return NULL;
+	}
+
+	return (FILE*)fd;
 }
 
 size_t fread(void* buffer, size_t size, size_t count, FILE* file) {
-    return sc_file_read((int)(file), buffer, size * count);
+	return sc_file_read((int)(file), buffer, size * count);
 }
 
 size_t fwrite(const void* buffer, size_t size, size_t count, FILE* file) {
-    return sc_file_write((int)(file), buffer, size * count);
+	return sc_file_write((int)(file), buffer, size * count);
 }
 
 int fputc ( int character, FILE * stream ) {
