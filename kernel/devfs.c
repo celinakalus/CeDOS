@@ -324,7 +324,7 @@ static off_t static_devfs_lseek(struct devfs_file *ofile, off_t offset, int when
 			return -1;
 	}
 
-	sofile->pos = CLIP(0, newpos, sofile->len);
+	sofile->pos = CLIP(0, newpos, (ssize_t)sofile->len);
 	return sofile->pos;
 }
 

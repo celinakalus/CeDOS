@@ -138,7 +138,7 @@ static struct devfs_file *tty_ps2_open(struct devfs_device *device)
 }
 
 static ssize_t tty_ps2_read(struct devfs_file *file, void *buffer, size_t size) {
-	ssize_t i = 0;
+	size_t i = 0;
 	static int state = 0;
 	static char next[2];
 	char *cbuf = buffer;
@@ -173,6 +173,6 @@ static ssize_t tty_ps2_read(struct devfs_file *file, void *buffer, size_t size) 
 		}
 	}
 
-	return i;
+	return (ssize_t)i;
 }
 
