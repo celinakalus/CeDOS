@@ -1,6 +1,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/types.h>
 
 #include <cedos/file.h>
 #include <cedos/process.h>
@@ -91,23 +92,15 @@ char * fgets ( char * str, int num, FILE * stream ) {
 }
 
 char * gets ( char * str, int num ) {
-    return fgets(str, num, stdin);
+	return fgets(str, num, stdin);
 }
 
 int getchar ( void ) {
-    return fgetc(stdin);
+	return fgetc(stdin);
 }
 int putchar ( int character ) {
-    return fputc(character, stdout);
+	return fputc(character, stdout);
 }
-
-int sprintf( char * str, const char * format, ... );
-int fprintf(FILE*, const char*, ...);
-int printf(const char *fmt, ...);
-
-int fseek(FILE*, long, int);
-long ftell(FILE*);
-
 
 int print(char *buffer, int num) {
     return fwrite(buffer, sizeof(char), num, stdout);
@@ -265,7 +258,13 @@ int printf(const char *fmt, ...) {
 }
 
 int fseek(FILE* file, long offset, int whence) {
-    return sc_file_lseek((int)file, offset, whence);
+	off_t ret = sc_file_lseek((int)file, offset, whence);
+
+	if (offset >= 0) {
+		return 0;
+	} else {
+		return ret;
+	}
 }
 
 long ftell(FILE* file) {

@@ -2,12 +2,15 @@
 #define STDIO_H
 #include <stdarg.h>
 #include <stddef.h>
+#include <stdint.h>
 
 typedef struct { int unused; } FILE;
 
 #define stdin (FILE*)(0)
 #define stdout (FILE*)(1)
 #define stderr (FILE*)(1)
+
+typedef uint32_t fpos_t;
 
 #define SEEK_SET 0
 #define SEEK_CUR 1
