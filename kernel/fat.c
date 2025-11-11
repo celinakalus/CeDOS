@@ -198,16 +198,23 @@ ssize_t FAT_read(file_t *file, char *buffer, size_t count) {
 }
 
 off_t FAT_lseek(file_t *file, off_t offset, int whence) {
+	off_t newpos = file->pos;
+
 	if (whence == SEEK_SET) {
-		file->pos = offset;
+		newpos = offset;
 	} else if (whence == SEEK_CUR) {
-		file->pos += offset;
+		newpos += offset;
 	} else if (whence == SEEK_END) {
-		file->pos = file->size;
+		newpos = file->size;
 	} else {
 		return -1;
 	}
-	return file->pos;
+
+	if (newpos < 0 || newpos > (off_t)file->size) {
+		return -1;
+	}
+
+	return (file->pos = newpos);
 }
 
 off_t FAT_tell(file_t *file) {

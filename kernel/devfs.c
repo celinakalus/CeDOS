@@ -302,13 +302,10 @@ static ssize_t static_devfs_read(struct devfs_file *ofile, void *buffer, size_t 
 	return i;
 }
 
-#define CLIP(min, val, max) \
-		((val) < (min) ? (min) : ((val) > (max) ? (max) : (val)))
-
 static off_t static_devfs_lseek(struct devfs_file *ofile, off_t offset, int whence) {
 	struct static_devfs_file *sofile
 			= containerof(ofile, struct static_devfs_file, file);
-	ssize_t newpos = offset;
+	off_t newpos = offset;
 
 	switch (whence) {
 		case SEEK_CUR:
@@ -324,8 +321,11 @@ static off_t static_devfs_lseek(struct devfs_file *ofile, off_t offset, int when
 			return -1;
 	}
 
-	sofile->pos = CLIP(0, newpos, (ssize_t)sofile->len);
-	return sofile->pos;
+	if (newpos < 0 || newpos > (off_t)sofile->len) {
+		return -1;
+	}
+
+	return (sofile->pos = newpos);
 }
 
 static off_t static_devfs_tell(struct devfs_file *ofile) {
