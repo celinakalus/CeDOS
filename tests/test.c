@@ -31,13 +31,56 @@ static void test_file_seek_tell(int fd, const char *filename) {
 	}
 
 	size = sc_file_lseek(fd, 0, SEEK_END);
-	test_nonzero(size, "seeking to end of file returns non-zero");
+	test_true(size > 0, "seeking to end of file returns positive file size");
 
 	ret = sc_file_tell(fd);
-	test_true(ret == size, "tell returns correct position in file");
+	test_true(size == ret, "tell returns true size of file");
+
+	ret = sc_file_lseek(fd, 0, SEEK_CUR);
+	test_true(size == ret, "seeking current position should succeed");
+
+	ret = sc_file_tell(fd);
+	test_true(size == ret, "tell returns true size of file");
+
+	ret = sc_file_lseek(fd, -1, SEEK_CUR);
+	test_true(size == ret + 1, "seeking left of current position should succeed");
+
+	ret = sc_file_tell(fd);
+	test_true(size == ret + 1, "tell returns size of file minus 1");
+
+	ret = sc_file_lseek(fd, 2, SEEK_CUR);
+	test_true(ret < 0, "seeking past end of file should fail");
+
+	ret = sc_file_tell(fd);
+	test_true(size == ret + 1, "tell output has not changed");
 
 	ret = sc_file_lseek(fd, 0, SEEK_SET);
-	test_zero(ret, "seeking back to start of file returns zero");
+	test_zero(ret, "seeking back to start of file succeeds");
+
+	ret = sc_file_tell(fd);
+	test_zero(ret, "tell correctly returns 0");
+
+	ret = sc_file_lseek(fd, 1, SEEK_CUR);
+	test_true(ret == 1, "seeking right from start of file should succeed");
+
+	ret = sc_file_tell(fd);
+	test_true(ret == 1, "tell correctly returns 1");
+
+	ret = sc_file_lseek(fd, -2, SEEK_CUR);
+	test_true(ret < 0, "seeking left past start of file should fail");
+
+	ret = sc_file_tell(fd);
+	test_true(ret == 1, "tell correctly returns 1");
+	printf("# return: %i\n", (int)ret);
+
+	ret = sc_file_lseek(fd, -1, SEEK_SET);
+	test_true(ret < 0, "seeking left from start of file should fail");
+
+	ret = sc_file_tell(fd);
+	test_true(ret == 1, "tell correctly returns 1");
+
+	ret = sc_file_lseek(fd, 0, SEEK_SET);
+	test_zero(ret, "seeking back to start of file succeeds");
 
 	ret = sc_file_tell(fd);
 	test_zero(ret, "tell correctly returns 0");
@@ -106,7 +149,7 @@ int main(char *args) {
 	sc_file_openat(0, "/dev/tty-com1", 0);
 	sc_file_openat(1, "/dev/tty-com1", 0);
 
-	plan("basic_test", 31);
+	plan("basic_test", 59);
 
 	int pid = 0;
 	const char *filename;
