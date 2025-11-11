@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <sys/types.h>
 
 #include <cedos/file.h>
 #include <cedos/kernel.h>
@@ -31,10 +32,10 @@ ssize_t sc_file_write(int fd, const char *buffer, size_t size) {
     return res;
 }
 
-int sc_file_lseek(int fd, uint32_t offset, int whence) {
-    volatile uint32_t res = 0;
-    interrupt(0x30, res, 10, fd, offset, whence);
-    return res;
+off_t sc_file_lseek(int fd, off_t offset, int whence) {
+	volatile int32_t res = 0;
+	interrupt(0x30, res, 10, fd, offset, whence);
+	return (off_t)res;
 }
 
 int sc_file_tell(int fd) {
