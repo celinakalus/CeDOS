@@ -17,20 +17,20 @@ typedef struct { int unused; } FILE;
 
 FILE* fopen(const char*, const char*);
 
-int fputc ( int character, FILE * stream );
-int fputs ( const char * str, FILE * stream );
+int fputc(int character, FILE *stream);
+int fputs(const char * str, FILE *stream);
 
-int putc ( int character );
-int puts ( const char * str );
+int putc(int character, FILE *stream);
+int puts(const char *str);
 
-int fgetc ( FILE * stream );
-char * fgets ( char * str, int num, FILE * stream );
+int fgetc(FILE *stream);
+char *fgets(char *str, int num, FILE *stream);
 
-int getc ( void );
-char * gets ( char * str, int num );
+int getc(FILE *stream);
+char * gets(char *str, int num);
 
-int getchar ( void );
-int putchar ( int character );
+int getchar(void);
+int putchar(int character);
 
 size_t fread(void*, size_t, size_t, FILE*);
 size_t fwrite(const void*, size_t, size_t, FILE*);

@@ -27,46 +27,46 @@ size_t fwrite(const void* buffer, size_t size, size_t count, FILE* file) {
 	return sc_file_write((int)(file), buffer, size * count);
 }
 
-int fputc ( int character, FILE * stream ) {
-    int retval;
-    char c = character;
-    retval = fwrite(&c, 1, 1, stream);
+int fputc(int character, FILE *stream) {
+	int retval;
+	char c = character;
+	retval = fwrite(&c, 1, 1, stream);
 
-    if (retval == 1) {
-        return (int)(c);
-    } else {
-        return EOF;
-    }
+	if (retval == 1) {
+		return (int)(c);
+	} else {
+		return EOF;
+	}
 }
 
-int putc ( int character ) {
-    return fputc(character, stdout);
+int putc(int character, FILE *stream) {
+	return fputc(character, stream);
 }
 
-int fgetc ( FILE * stream ) {
-    int retval;
-    char c = 0;
-    retval = fread(&c, 1, 1, stream);
-    while (retval == 0) {
-        yield();
-        retval = fread(&c, 1, 1, stream);
-    }
+int fgetc(FILE *stream) {
+	int retval;
+	char c = 0;
+	retval = fread(&c, 1, 1, stream);
+	while (retval == 0) {
+		yield();
+		retval = fread(&c, 1, 1, stream);
+	}
 
-    return (int)(c);
+	return (int)(c);
 }
 
-int getc ( void ) {
-    return fgetc(stdin);
+int getc(FILE *stream) {
+	return fgetc(stream);
 }
 
-int fputs ( const char * str, FILE * stream ) {
-    int i = 0;
+int fputs(const char * str, FILE *stream) {
+	int i = 0;
 
-    while (str[i] != 0 && str[i] != '\n') { i++; }
+	while (str[i] != 0 && str[i] != '\n') { i++; }
 
-    fwrite(str, 1, i, stream);
+	fwrite(str, 1, i, stream);
 
-    return i;
+	return i;
 }
 
 int puts ( const char * str ) {
