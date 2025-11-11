@@ -5,16 +5,10 @@
 #include <string.h>
 #include <sys/types.h>
 
+#include <cedos/file.h>
+
 #include "common/list.h"
-
 #include "mm/paging.h"
-
-typedef uint32_t fpos_t;
-typedef int32_t off_t;
-
-#define SEEK_SET 0
-#define SEEK_CUR 1
-#define SEEK_END 2
 
 struct file;
 struct file_operations;
@@ -23,12 +17,6 @@ typedef struct file file_t;
 typedef struct file_operations file_operations_t;
 
 #define F_DIRECTORY (1 << 0)
-
-struct dirent {
-	uint32_t size;
-	uint32_t flags;
-	char fname[128];
-};
 
 struct file {
 	file_operations_t *fops;
