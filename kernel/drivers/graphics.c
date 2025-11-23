@@ -29,7 +29,8 @@
 #define VGA_DAC_STATE_REG (0x03C7)
 #define VGA_DAC_DATA_REG (0x03C9)
 
-extern void realmode_int10h(uint32_t eax, uint32_t ebx, uint32_t ecx);
+extern void int_10h(void);
+extern void run_realmode(void *func, uint32_t eax, uint32_t ebx, uint32_t ecx);
 
 static struct devfs_file *graphics_devfs_open(struct devfs_device *);
 static ssize_t graphics_devfs_write(struct devfs_file *, const void *, size_t);
@@ -78,7 +79,7 @@ int graphics_init(void) {
 }
 
 int graphics_set_mode(int mode) {
-	realmode_int10h((uint32_t)(mode), 0, 0);
+	run_realmode(int_10h, (uint32_t)(mode), 0, 0);
 	return 0;
 }
 
