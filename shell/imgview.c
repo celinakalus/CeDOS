@@ -1,7 +1,4 @@
-#include <cg/vga.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <stdint.h>
 
 #include <cedos/file.h>
@@ -18,16 +15,39 @@ int main(char *args) {
 	int ret;
 
 	ret = bmp_load_file(args, &imgbuf);
+
 	if (ret < 0) {
 		printf("Could not load bitmap file: %s\n", args);
+		return -1;
 	}
 
-	// switch video mode and display image
-	vga_enter(&ctx, VGA_MODE_13);
+	ret = vga_enter(&ctx, VGA_MODE_13);
 
-	vga_palette_from_imgbuf(&ctx, &imgbuf);
-	vga_draw_imgbuf(&ctx, &imgbuf);
-	vga_swap(&ctx);
+	if (ret < 0) {
+		printf("Could not enter VGA context: %i\n", ret);
+		return -1;
+	}
+
+	ret = vga_palette_from_imgbuf(&ctx, &imgbuf);
+
+	if (ret < 0) {
+		printf("Could not set VGA palette: %i\n", ret);
+		return -1;
+	}
+
+	ret = vga_draw_imgbuf(&ctx, &imgbuf);
+
+	if (ret < 0) {
+		printf("Could not draw imgbuf: %i\n", ret);
+		return -1;
+	}
+
+	ret = vga_swap(&ctx);
+
+	if (ret < 0) {
+		printf("Could not swap VGA front/back buffer: %i\n", ret);
+		return -1;
+	}
 
 	while (1) {
 		char c = getchar();
