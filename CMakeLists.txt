@@ -180,6 +180,7 @@ list(APPEND LIBCEDOS_SRC
 
 list(APPEND LIBCG_SRC
 	libcg/bitmap.c
+	libcg/vga.c
 )
 
 list(APPEND SHELL_APPS
