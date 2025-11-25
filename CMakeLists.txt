@@ -176,6 +176,7 @@ list(APPEND LIBCEDOS_SRC
 	libcedos/start.c
 	libcedos/stdlib.c
 	libcedos/assert.c
+	libcedos/math.c
 )
 
 list(APPEND LIBCG_SRC
@@ -288,6 +289,9 @@ target_include_directories(cg PRIVATE
 	include/cstd/
 	common/
 )
+
+target_compile_options(cedos PUBLIC -mhard-float)
+target_compile_options(cg PUBLIC -mhard-float)
 
 # shell
 foreach(SHELL_APP IN LISTS SHELL_APPS)
