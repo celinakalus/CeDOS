@@ -67,7 +67,7 @@ int main(char *args) {
 		for (int x = 0; x < MIN(imgbuf.width, VGA_MODE_13_WIDTH); x++) {
 			int g_i = (VGA_MODE_13_HEIGHT - 1 - y) * VGA_MODE_13_WIDTH + x;
 
-			gbuff[g_i] = imgbuf.buffer[y * imgbuf.width + x];
+			gbuff[g_i] = imgbuf_sample(&imgbuf, x, y);
 		}
 	}
 
