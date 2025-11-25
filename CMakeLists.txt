@@ -318,10 +318,7 @@ if (DEFINED CEDOS_TEST)
 endif()
 
 target_link_libraries(imgview cg)
-target_include_directories(imgview AFTER PRIVATE
-	libcg/
-)
-target_compile_options(ce3d PRIVATE -mhard-float)
+target_link_libraries(ce3d cg)
 
 # copy run.sh into build tree
 configure_file(
