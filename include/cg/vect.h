@@ -86,6 +86,16 @@ static inline void vect3_pwmul(struct vector *acc, const struct vector *b)
 	acc->z *= b->z;
 }
 
+static inline struct vector vect3_cross(const struct vector *l, const struct vector *r)
+{
+	return (struct vector) {
+		.x = l->y * r->z - l->z * r->y,
+		.y = l->z * r->x - l->x * r->z,
+		.z = l->x * r->y - l->y * r->x,
+		.w = 0.f
+	};
+}
+
 static inline void vect3_scale(struct vector *acc, scalar_t scale)
 {
 	acc->x *= scale;
