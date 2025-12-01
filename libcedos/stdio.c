@@ -48,12 +48,12 @@ int fgetc(FILE *stream) {
 	int retval;
 	char c = 0;
 	retval = fread(&c, 1, 1, stream);
-	while (retval == 0) {
-		yield();
-		retval = fread(&c, 1, 1, stream);
-	}
 
-	return (int)(c);
+	if (retval <= 0) {
+		return retval;
+	} else {
+		return (int)(c);
+	}
 }
 
 int getc(FILE *stream) {
