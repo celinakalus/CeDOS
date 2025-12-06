@@ -1,4 +1,5 @@
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -119,101 +120,142 @@ void print_char(char c) {
     print_char(user_hex[c & 0x0F]);
 }*/
 
-int sprint_hex_char(uint8_t c, char *buffer) {
-    buffer[0] = user_hex[c >> 4];
-    buffer[1] = user_hex[c & 0x0F];
-    return 2;
+static size_t snprint_hex_char(uint8_t c, char *buffer, size_t size)
+{
+	if (size == 0) {
+		return 0;
+	}
+
+	buffer[0] = user_hex[c >> 4];
+
+	if (size == 1) {
+		return 1;
+	}
+
+	buffer[1] = user_hex[c & 0x0F];
+
+	return 2;
 }
 
-int sprint_uint32(uint32_t value, char *buffer) {
-    uint8_t* mem = (uint8_t*)(&value);
-    int res = 0;
-    for (int i = 0; i < 4; i++) {
-        res += sprint_hex_char(mem[3-i], buffer);
-        buffer += 2;
-    }
-    return res;
+static size_t snprint_uint32(uint32_t value, char *buffer, size_t size)
+{
+	uint8_t* mem = (uint8_t*)(&value);
+	size_t res = 0, i;
+
+	for (i = 0; i < 4 && i < size; i++) {
+		res += snprint_hex_char(mem[3-i], buffer, size - res);
+		buffer += 2;
+	}
+
+	return res;
 }
 
-int rek_sprint_uint(unsigned int value, char *buffer) {
-    if (value > 0) {
-        int i = rek_sprint_uint(value / 10, buffer);
-        buffer[i] = user_numeric[value % 10];
-        return i + 1;
-    } else {
-        return 0;
-    }
+static size_t rek_snprint_uint(unsigned int value, char *buffer, size_t size)
+{
+	if (value > 0) {
+		size_t i = rek_snprint_uint(value / 10, buffer, size);
+
+		if (size > i) {
+			buffer[i] = user_numeric[value % 10];
+			return i + 1;
+		} else {
+			return i;
+		}
+	} else {
+		return 0;
+	}
 }
 
-int sprint_uint(unsigned int value, char *buffer) {
-    if (value == 0) {
-        buffer[0] = '0';
-        return 1;
-    } else {
-        return rek_sprint_uint(value, buffer++);
-    }
+static size_t snprint_uint(unsigned int value, char *buffer, size_t size)
+{
+	if (value == 0) {
+		buffer[0] = '0';
+		return 1;
+	} else {
+		return rek_snprint_uint(value, buffer++, size - 1);
+	}
 }
 
-int sprint_int(int value, char *buffer) {
-    if (value < 0) {
-        buffer[0] = '-';
-        return sprint_int(-value, buffer + 1) + 1;
-    } else if (value == 0) {
-        buffer[0] = '0';
-        return 1;
-    } else {
-        return rek_sprint_uint((unsigned int)value, buffer);
-    }
+static size_t snprint_int(int value, char *buffer, size_t size)
+{
+	if (value < 0) {
+		buffer[0] = '-';
+		return snprint_int(-value, buffer + 1, size - 1) + 1;
+	} else if (value == 0) {
+		buffer[0] = '0';
+		return 1;
+	} else {
+		return rek_snprint_uint((unsigned int)value, buffer, size);
+	}
 }
 
-static size_t sprint_string(const char *str, char *buffer) {
-    size_t length = 0;
-    while (str[length]) { buffer[length] = str[length]; length++; }
-    return length;
+static size_t snprint_string(const char *str, char *buffer, size_t size)
+{
+	size_t length = 0;
+
+	while (length < size && str[length]) {
+		buffer[length] = str[length];
+		length++;
+	}
+
+	return length;
 }
 
-static size_t sprint_char(char c, char *buffer) {
-    buffer[0] = c;
-    return 1;
+static size_t snprint_char(char c, char *buffer, size_t size)
+{
+	if (size == 0) {
+		return 0;
+	}
+
+	buffer[0] = c;
+	return 1;
 }
 
-int vsprintf(char *str, const char *fmt, va_list args) {
-    int offset = 0;
+int vsnprintf(char *str, size_t size, const char *fmt, va_list args)
+{
+	size_t offset = 0, rem;
+	char *newpos;
+	int i;
 
-    while (*fmt) {
-        int i = 0;
-        while (fmt[i] != '\0' && fmt[i] != '%') { 
-            offset += sprint_char(fmt[i++], str + offset);
-        }
-        if (fmt[i] == '\0') { break; }
-        fmt = fmt + i + 1;
+	while (*fmt && size > offset) {
+		i = 0;
+		newpos = str + offset;
+		rem = size - offset - 1;
 
-        if (*fmt == 'X') {
-            offset += sprint_uint32(va_arg(args, uint32_t), str + offset);
-        } else if (*fmt == 'i') {
-            offset += sprint_int(va_arg(args, int), str + offset);
-        } else if (*fmt == 'x') {
-            offset += sprint_hex_char(va_arg(args, int), str + offset);
-        } else if (*fmt == 'u') {
-            offset += sprint_uint(va_arg(args, unsigned int), str + offset);
-        } else if (*fmt == 'p') {
-            offset += sprint_uint32(va_arg(args, uint32_t), str + offset);
-        } else if (*fmt == 's') {
-            const char* string = va_arg(args, const char*);
-            offset += sprint_string(string, str + offset);
-        } else if (*fmt == 'c') {
-            offset += sprint_char(va_arg(args, int), str + offset);
-        } else if (*fmt == '%') {
-            offset += sprint_char('%', str + offset);
-        } else {
-            offset += sprint_char(*fmt, str + offset);
-        }
+		while (offset < size && fmt[i] != '\0' && fmt[i] != '%') {
+			offset += snprint_char(fmt[i++], newpos, rem);
+			newpos = str + offset;
+			rem = size - offset - 1;
+		}
+		if (fmt[i] == '\0') { break; }
+		fmt = fmt + i + 1;
 
-        fmt++;
-    }
+		if (*fmt == 'X') {
+			offset += snprint_uint32(va_arg(args, uint32_t), newpos, rem);
+		} else if (*fmt == 'i') {
+			offset += snprint_int(va_arg(args, int), newpos, rem);
+		} else if (*fmt == 'x') {
+			offset += snprint_hex_char(va_arg(args, int), newpos, rem);
+		} else if (*fmt == 'u') {
+			offset += snprint_uint(va_arg(args, unsigned int), newpos, rem);
+		} else if (*fmt == 'p') {
+			offset += snprint_uint32(va_arg(args, uint32_t), newpos, rem);
+		} else if (*fmt == 's') {
+			const char* string = va_arg(args, const char*);
+			offset += snprint_string(string, newpos, rem);
+		} else if (*fmt == 'c') {
+			offset += snprint_char(va_arg(args, int), newpos, rem);
+		} else if (*fmt == '%') {
+			offset += snprint_char('%', newpos, rem);
+		} else {
+			offset += snprint_char(*fmt, newpos, rem);
+		}
 
-    str[offset] = 0;
-    return offset;
+		fmt++;
+	}
+
+	str[offset] = 0;
+	return offset;
 }
 
 int vfprintf(FILE *file, const char *fmt, va_list args) {
@@ -223,14 +265,31 @@ int vfprintf(FILE *file, const char *fmt, va_list args) {
     return res;
 }
 
-int sprintf(char *str, const char *fmt, ...) {
-    va_list args;
+int snprintf(char *str, size_t size, const char *fmt, ...)
+{
+	va_list args;
 
-    va_start(args, fmt);
-    int res = vsprintf(str, fmt, args);
-    va_end(args);
+	va_start(args, fmt);
+	int res = vsnprintf(str, size, fmt, args);
+	va_end(args);
 
-    return res;
+	return res;
+}
+
+int vsprintf(char *str, const char *fmt, va_list args)
+{
+	return vsnprintf(str, (size_t)(-1ll), fmt, args);
+}
+
+int sprintf(char *str, const char *fmt, ...)
+{
+	va_list args;
+
+	va_start(args, fmt);
+	int res = vsnprintf(str, (size_t)(-1ll), fmt, args);
+	va_end(args);
+
+	return res;
 }
 
 int fprintf(FILE *file, const char *fmt, ...) {
