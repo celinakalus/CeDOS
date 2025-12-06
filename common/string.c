@@ -2,17 +2,41 @@
 
 #include <string.h>
 
-void *memcpy (void *destination, const void *source, size_t num) {
-    if (destination >= source) {
-        for (uint32_t i = 0; i < num; i++) {
-            ((uint8_t*)destination)[num - 1 - i] = ((uint8_t*)source)[num - 1 - i];
-        }
-    } else {
-        for (uint32_t i = 0; i < num; i++) {
-            ((uint8_t*)destination)[i] = ((uint8_t*)source)[i];
-        }
-    }
-    return destination;
+/**
+ * Copies data from one memory location to another.
+ *
+ * @param source Pointer to the data to be copied
+ * @param destination Pointer to where the data should be copied
+ * @param num Size of the data
+ *
+ * @return Returns the pointer destination
+ */
+void *memcpy(void *destination, const void *source, size_t num)
+{
+	if (destination >= source) {
+		for (uint32_t i = 0; i < num; i++) {
+			((uint8_t*)destination)[num - 1 - i] = ((uint8_t*)source)[num - 1 - i];
+		}
+	} else {
+		for (uint32_t i = 0; i < num; i++) {
+			((uint8_t*)destination)[i] = ((uint8_t*)source)[i];
+		}
+	}
+	return destination;
+}
+
+/**
+ * Copies data from one memory location to another.
+ *
+ * @param source Pointer to the data to be copied
+ * @param destination Pointer to where the data should be copied
+ * @param num Size of the data
+ *
+ * @return Returns the pointer destination
+ */
+void *memmove(void *destination, const void *source, size_t num)
+{
+	return memcpy(destination, source, num);
 }
 
 char *strcpy(char *destination, const char *source) {

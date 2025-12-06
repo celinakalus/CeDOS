@@ -14,14 +14,8 @@
 #define TO_UPPER(c) (IS_LOWER(c) ? (c) - 'a' + 'A' : c)
 #define TO_LOWER(c) (IS_UPPER(c) ? (c) - 'A' + 'a' : c)
 
-/*!
- * Copies a block of memory.
- * \param destination Pointer to the destination array where the content is to be copied.
- * \param source Pointer to the source of the data to be copied.
- * \param num Number of bytes to be copied.
- * \return \p destination is returned.
- */
-void *memcpy (void *destination, const void *source, size_t num);
+void *memcpy(void *, const void *, size_t);
+void *memmove(void *, const void *, size_t);
 
 /*!
  * Sets the \p num first bytes of the block of memory pointed to by \p ptr 
