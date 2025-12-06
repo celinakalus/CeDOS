@@ -16,6 +16,7 @@
 
 void *memcpy(void *, const void *, size_t);
 void *memmove(void *, const void *, size_t);
+int memcmp(const void *, const void *, size_t);
 
 /*!
  * Sets the \p num first bytes of the block of memory pointed to by \p ptr 

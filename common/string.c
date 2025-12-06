@@ -39,6 +39,30 @@ void *memmove(void *destination, const void *source, size_t num)
 	return memcpy(destination, source, num);
 }
 
+/**
+ * Compares two blocks of memory.
+ *
+ * @param p1 Pointer to first block of memory
+ * @param p2 Pointer to second block of memory
+ * @param num Size of the blocks to compare
+ *
+ * @return 0 if the memory blocks are equal, <0 if the first differing byte is
+ * lower in @p p1 than in @p p2, and >0 otherwise.
+ */
+int memcmp(const void *p1, const void *p2, size_t num)
+{
+	size_t i;
+	const unsigned char *c1 = p1, *c2 = p2;
+
+	for (i = 0; i < num; i++) {
+		if (c1[i] != c2[i]) {
+			return (int)(c2[i]) - (int)(c1[i]);
+		}
+	}
+
+	return 0;
+}
+
 char *strcpy(char *destination, const char *source) {
     int i = 0;
     while (source[i]) {
