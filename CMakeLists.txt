@@ -142,6 +142,7 @@ list(APPEND KERNEL_SRC
 	kernel/syscall.c
 	kernel/drivers/console.c
 	kernel/drivers/realmode.s
+	kernel/drivers/realmode.c
 	kernel/drivers/graphics.s
 	kernel/drivers/keyboard.c
 	kernel/drivers/vga_console.c

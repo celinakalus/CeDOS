@@ -1,6 +1,6 @@
 .section .text.realmode
 .global run_realmode
-.global int_10h
+
 .code32
 run_realmode:
     push %ebp
@@ -78,13 +78,14 @@ realmode:
     movw %ax, %es
     movw %ax, %fs
 
+    pushf
     sti
 
     movw +4(%bp), %ax
 
     call %ax
 
-    cli
+    popf
 
     lidtl (pmode_IDT)
 
@@ -126,7 +127,6 @@ pmode32:
     # return
     pop %ebp
     ret
-
 
 realmode_IDT:
   .word 0x3FF

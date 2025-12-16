@@ -1,6 +1,7 @@
 #include "drivers/console.h"
 #include "drivers/keyboard.h"
 #include "drivers/graphics.h"
+#include "drivers/realmode.h"
 
 #include "time.h"
 
@@ -88,6 +89,10 @@ int os_init(void) {
     printk("Initializing keyboard...");
     ps2_kb.init();
     printk("done.\n");
+
+	printk("Initializing realmode...");
+	realmode_init();
+	printk("done.\n");
 
     printk("Initializing files...");
     file_init();
