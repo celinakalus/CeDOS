@@ -7,4 +7,7 @@ typedef int32_t ssize_t;
 typedef int32_t off_t;
 typedef uint32_t fpos_t;
 
+typedef int32_t suseconds_t;
+typedef uint32_t useconds_t;
+
 #endif
