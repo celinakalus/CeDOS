@@ -11,6 +11,13 @@
 #define SEEK_CUR 1
 #define SEEK_END 2
 
+#define O_RDONLY 1
+#define O_WRONLY 2
+#define O_RDWR   3
+#define O_APPEND 4
+#define O_CREAT  5
+#define O_TRUNC  6
+
 struct dirent {
 	uint32_t size;
 	uint32_t flags;
