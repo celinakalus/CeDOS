@@ -102,20 +102,15 @@ int strcmp(const char *str1, const char *str2) {
     }
 }
 
-const char * strchr ( const char * str, int character ) {
-    int i = 0;
+char *strchr(const char *str, int character)
+{
+	char *p = (char *)str;
 
-    while (1) {
-        if (str[i] == 0) {
-            return NULL;
-        }
+	while (*p != 0 && *p != character) {
+		p++;
+	}
 
-        if (str[i] == character) {
-            return &(str[i]);
-        }
-
-        i++;
-    }
+	return (*p == character) ? p : NULL;
 }
 
 /**
