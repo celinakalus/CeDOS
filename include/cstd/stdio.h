@@ -19,6 +19,7 @@ typedef uint32_t fpos_t;
 #define EOF (-1)
 
 FILE* fopen(const char*, const char*);
+int fclose(FILE *);
 
 int fputc(int character, FILE *stream);
 int fputs(const char * str, FILE *stream);

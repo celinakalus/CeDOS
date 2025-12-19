@@ -21,6 +21,14 @@ FILE* fopen(const char* filename, const char* mode) {
 	return (FILE*)fd;
 }
 
+int fclose(FILE *stream)
+{
+	(void)stream;
+
+	/* for now, does nothing */
+	return 0;
+}
+
 size_t fread(void* buffer, size_t size, size_t count, FILE* file) {
 	return sc_file_read((int)(file), buffer, size * count);
 }
