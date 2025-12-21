@@ -86,20 +86,43 @@ unsigned int strlen (const char *str) {
     return i;
 }
 
-int strcmp(const char *str1, const char *str2) {
-    int i = 0;
+/**
+ * Compare two strings character by character up to a maximum length.
+ *
+ * @param size Length of the strings to compare
+ * @param str1 First string
+ * @param str2 Second string
+ *
+ * @return 0 if both strings are equal (or size is exceeded), <0 if the first
+ * differing character is smaller in @p str1, and >0 otherwise.
+ */
+int strncmp(size_t size, const char *str1, const char *str2)
+{
+	size_t i = 0;
 
-    while (1) {
-        if (str1[i] != str2[i]) {
-            return str1[i] - str2[i];
-        }
+	while (str1[i] != 0 && str2[i] != 0 && i < size) {
+		if (str1[i] != str2[i]) {
+			return str1[i] - str2[i];
+		}
 
-        if (str1[i] == 0) {
-            return 0;
-        }
+		i++;
+	}
 
-        i++;
-    }
+	return 0;
+}
+
+/**
+ * Compare two strings character by character.
+ *
+ * @param str1 First string
+ * @param str2 Second string
+ *
+ * @return 0 if both strings are equal, <0 if the first differing character is
+ * smaller in @p str1, and >0 otherwise.
+ */
+int strcmp(const char *str1, const char *str2)
+{
+	return strncmp(SIZE_MAX, str1, str2);
 }
 
 char *strchr(const char *str, int character)

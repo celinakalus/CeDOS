@@ -32,6 +32,7 @@ unsigned int strlen(const char *);
 char *strcpy(char *, const char *);
 int strcmp(const char *, const char *);
 int sstrcmp(const char *, const char *);
+int strncmp(size_t, const char *, const char *);
 char *strchr (const char *, int);
 size_t strlstrip(char *, const char *, size_t);
 size_t strrstrip(char *, const char *, size_t);
