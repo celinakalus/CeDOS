@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <sys/types.h>
 
+#define LENGTH_OF(array) (sizeof(array) / sizeof(*array))
 #define WHITESPACE(c) ((c) == ' ' || (c) == '\t')
 #define IS_UPPER(c) ((c) >= 'A' && (c) <= 'Z')
 #define IS_LOWER(c) ((c) >= 'a' && (c) <= 'z')
@@ -36,5 +37,7 @@ int strncmp(size_t, const char *, const char *);
 char *strchr (const char *, int);
 size_t strlstrip(char *, const char *, size_t);
 size_t strrstrip(char *, const char *, size_t);
+
+char *strerror(int);
 
 #endif

@@ -179,6 +179,7 @@ list(APPEND LIBCEDOS_SRC
 	libcedos/stdlib.c
 	libcedos/assert.c
 	libcedos/math.c
+	libcedos/errno.c
 )
 
 list(APPEND LIBCG_SRC

@@ -1,6 +1,6 @@
 #include <stdint.h>
-
 #include <string.h>
+#include <errno.h>
 
 /**
  * Copies data from one memory location to another.
@@ -212,4 +212,25 @@ int sstrcmp(const char *str1, const char *str2) {
 
         i++;
     }
+}
+
+/**
+ * Returns a string to describe the given error number
+ *
+ * @param error The error number to describe
+ *
+ * @return Pointer to a string describing the error
+ */
+char *strerror(int error)
+{
+	static char *lut[] = {
+			[EPERM]  = "Operation not permitted",
+			[EINTR]  = "Interrupted system call",
+		};
+
+	if (error < 0 || (size_t)error > LENGTH_OF(lut)) {
+		return NULL;
+	}
+
+	return lut[error];
 }
