@@ -126,6 +126,7 @@ list(APPEND COMMON_SRC
 	common/string.c
 	common/fat12.c
 	common/list.c
+	common/bitfield.c
 )
 
 list(APPEND BOOT_SRC
