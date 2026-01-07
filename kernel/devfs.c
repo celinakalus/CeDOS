@@ -13,7 +13,7 @@ struct devfs_node root = {
 	.sub_nodes = LIST_INIT(),
 	.sub_leaves = LIST_INIT(),
 	.siblings = LIST_NODE_INIT(),
-	.name = { 0, }
+	.name = "/",
 };
 
 file_operations_t devfs_fops = {
@@ -30,13 +30,19 @@ void devfs_init(void) {
 }
 
 int devfs_dir_next(file_t *file, int index, struct dirent *entry) {
-	struct devfs_node *node;
+	struct devfs_file *dfile = containerof(file, struct devfs_file, file);
+	struct devfs_node *parent, *node;
 	struct devfs_leaf *device;
 	int i = 0;
 
-	(void)file;
+	if (dfile->node == NULL) {
+		return -1;
+	}
 
-	LIST_FOR_EACH_ENTRY(&root.sub_nodes, struct devfs_node, siblings, node) {
+	parent = dfile->node;
+	printk("devfs dir_next parent %s\n", parent->name);
+
+	LIST_FOR_EACH_ENTRY(&(parent->sub_nodes), struct devfs_node, siblings, node) {
 		if (i != index) {
 			i++;
 			continue;
@@ -49,7 +55,7 @@ int devfs_dir_next(file_t *file, int index, struct dirent *entry) {
 		return (i + 1);
 	}
 
-	LIST_FOR_EACH_ENTRY(&root.sub_leaves, struct devfs_leaf, siblings, device) {
+	LIST_FOR_EACH_ENTRY(&(parent->sub_leaves), struct devfs_leaf, siblings, device) {
 		if (i != index) {
 			i++;
 			continue;
@@ -236,6 +242,26 @@ off_t devfs_tell(file_t *file) {
 	}
 
 	return ops->tell(dfile);
+}
+
+int devfs_create_node(struct devfs_node *node, struct devfs_node *parent)
+{
+	if (node == NULL || node->name[0] == '\0') {
+		return -1;
+	}
+
+	if (parent == NULL) {
+		parent = &root;
+	}
+
+	printk("devfs_create_node %s -> %s\n", parent->name, node->name);
+
+	list_append(&(parent->sub_nodes), &(node->siblings));
+
+	node->sub_nodes  = LIST_INIT();
+	node->sub_leaves = LIST_INIT();
+
+	return 0;
 }
 
 int devfs_register_device(struct devfs_device *device, struct devfs_node *parent) {

@@ -75,6 +75,7 @@ ssize_t devfs_write(file_t *file, const char *buffer, size_t count);
 off_t devfs_lseek(file_t *file, off_t offset, int whence);
 off_t devfs_tell(file_t *file);
 
+int devfs_create_node(struct devfs_node *, struct devfs_node *);
 int devfs_register_device(struct devfs_device *, struct devfs_node *);
 
 #endif
