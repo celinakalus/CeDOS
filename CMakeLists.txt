@@ -199,6 +199,7 @@ list(APPEND SHELL_APPS
 	tree
 	kill
 	echo
+	comment
 	reboot
 	md5
 	cat
