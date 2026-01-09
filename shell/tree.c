@@ -1,21 +1,25 @@
+#include <common/memory.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <cedos/file.h>
 
-void tree(const char *path, int level, int fd) {
+static char subdir_path[512];
+
+static void tree(size_t pathlen, int level, int fd) {
 	struct dirent entry;
 	int index = 0;
-	char subdir_path[512];
+	size_t ret;
 
-	const size_t path_len = strlen(path);
-	char *subdir_fragment = strcpy(subdir_path, path) + path_len;
+	char *subdir_fragment = subdir_path + pathlen;
 
 	while (1) {
+		entry.fname[0] = '\0';
 		int next = dir_next(fd, index, &entry);
 
-		if (next == -1) { return; }
+		if (next < 0) { return; }
 
 		if ((sstrcmp(entry.fname, ".") == 0)
 				|| (sstrcmp(entry.fname, "..") == 0)) {
@@ -29,11 +33,11 @@ void tree(const char *path, int level, int fd) {
 
 		if (entry.flags & F_DIRECTORY) {
 			printf("%s/\n", entry.fname);
-			sprintf(subdir_fragment, "%s/", entry.fname);
+			ret = sprintf(subdir_fragment, "%s/", entry.fname);
 
-			int sub = sc_file_open(entry.fname, 0);
+			int sub = sc_file_open(subdir_path, 0);
 
-			tree(subdir_path, level + 1, sub);
+			tree(pathlen + ret, level + 1, sub);
 		} else {
 			printf("%s\n", entry.fname);
 		}
@@ -41,22 +45,28 @@ void tree(const char *path, int level, int fd) {
 	}
 }
 int main(char *args) {
+	const char *path;
 	int fd;
-
-	(void)args;
+	size_t ret;
 
 	if (args == NULL) {
-		fd = sc_file_open("/", 0);
+		path = "/";
 	} else {
-		fd = sc_file_open(args, 0);
+		path = args;
 	}
+
+	fd = sc_file_open(path, 0);
 
 	if (fd == -1) {
 		printf("Directory not found: '%s'\n", args);
 		return -1;
 	}
 
-	tree("/", 0, fd);
+	strcpy(subdir_path, path);
+
+	ret = strlen(path);
+
+	tree(ret, 0, fd);
 
 	return 0;
 }
