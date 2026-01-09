@@ -50,12 +50,6 @@ int process_spawn(const char *fname, const char *args) {
     return res;
 }
 
-int process_spawn_pipe(const char *fname, const char *args, int fd_in, int fd_out) {
-    volatile uint32_t res = 0;
-    interrupt(0x30, res, 4, fname, args, fd_in | (fd_out << 8));
-    return res;
-}
-
 int process_wait(int pid) {
 	volatile int res = 0;
 	interrupt(0x30, res, 5, pid, 0, 0);
@@ -122,3 +116,22 @@ void process_exit(int retval) {
 	volatile uint32_t res = 0;
 	interrupt(0x30, res, 18, retval, 0, 0);
 }
+
+int sc_dup(int oldfd) {
+	volatile uint32_t res = 0;
+	interrupt(0x30, res, 20, oldfd, 0, 0);
+	return res;
+}
+
+int sc_dup2(int oldfd, int newfd) {
+	volatile uint32_t res = 0;
+	interrupt(0x30, res, 21, oldfd, newfd, 0);
+	return res;
+}
+
+int sc_close(int fd) {
+	volatile uint32_t res = 0;
+	interrupt(0x30, res, 22, fd, 0, 0);
+	return res;
+}
+
