@@ -2,13 +2,11 @@
 #define FILE_H
 
 #include <stdint.h>
-#include <string.h>
 #include <sys/types.h>
 
 #include <cedos/file.h>
 
 #include "common/list.h"
-#include "mm/paging.h"
 
 struct file;
 struct file_operations;

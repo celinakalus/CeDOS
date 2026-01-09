@@ -1,4 +1,5 @@
 #include "file.h"
+#include "cedos/process.h"
 #include "fat.h"
 #include "common/list.h"
 #include "pipe.h"
@@ -48,7 +49,7 @@ int file_open(const char *pathname, int flags) {
 	return file_openat(new_fd, pathname, flags);
 }
 
-struct file *get_process_local_file(int fd) {
+static struct file *get_process_local_file(int fd) {
 	PROCESS_ID pid = get_current_process();
 	PRINT_DBG("pid: %i\n", pid);
 	PROCESS *p = get_process(pid);
@@ -60,7 +61,7 @@ struct file *get_process_local_file(int fd) {
 	return p->file_table[fd];
 }
 
-int set_process_local_file(int fd, struct file *file) {
+static int set_process_local_file(int fd, struct file *file) {
 	PROCESS_ID pid = get_current_process();
 	PRINT_DBG("pid: %i\n", pid);
 	PROCESS *p = get_process(pid);
@@ -110,7 +111,7 @@ int file_openat(int fd, const char *fname, int flags) {
 	struct file *handle = NULL;
 	const char *suffix;
 
-	if (fd < 0) { return -1; }
+	if (fd < 0 || fname == NULL) { return -1; }
 
 	if ((suffix = path_rem_prefix(fname, "/dev")) != NULL) {
 		handle = devfs_open(suffix, flags);

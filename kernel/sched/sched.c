@@ -53,6 +53,38 @@ void sched_idle(char *args) {
 	}
 }
 
+static int proc_init_file_table(PROCESS *p)
+{
+	PROCESS_ID pid_cur = get_current_process();
+	PROCESS *cur;
+	struct file *file;
+	int fd;
+
+	/* if there is no current process, we are currently creating the init
+	 * process, in which case there is no other process from which we can copy
+	 * the file descriptors */
+	if (pid_cur < 1) {
+		return 0;
+	}
+
+	cur = get_process(pid_cur);
+
+	for (fd = 0; fd <= 2; fd++) {
+		if (cur->file_table[fd] == NULL) {
+			continue;
+		}
+
+		file = cur->file_table[fd];
+		p->file_table[fd] = file;
+		file->refcnt++;
+	}
+
+	printk("process '%s': using files %p, %p, %p\n", p->name,
+			p->file_table[0], p->file_table[1], p->file_table[2]);
+
+	return 0;
+}
+
 /*!
  * Spawn a new process and returns its process ID.
  */
@@ -79,13 +111,7 @@ PROCESS_ID sched_spawn(const char *name, char *args, int flags) {
 	p->entry = (PROCESS_MAIN*)(0xDEADBEEF);
 	p->eip = sched_dispatcher;
 
-	if (current_pid > 0) {
-		PROCESS *cur = get_process(current_pid);
-		p->file_table[0] = cur->file_table[0];
-		p->file_table[1] = cur->file_table[1];
-		p->file_table[2] = cur->file_table[2];
-		printk("process '%s': using %p, %p\n", name, p->file_table[0], p->file_table[1]);
-	}
+	proc_init_file_table(p);
 
 	// TODO: implement with malloc
 	strcpy(p->name_buf, name);
@@ -252,29 +278,36 @@ void sched_unblock(int pid) {
 }
 
 int sched_kill(PROCESS_ID pid) {
-    int success = 1;
-    crit_enter();
+	int success = 1;
+	int fd;
 
-    PROCESS *process = get_process(pid);
-    if (process != NULL) {
-        // kill all children
-        for (PROCESS *child = process->child; child != NULL; child = child->next_sibling) {
-            sched_kill(child->id);
-        }
+	crit_enter();
 
-        process->state = PSTATE_TERMINATED;
-    } else {
-        success = 0;
-    }
+	PROCESS *process = get_process(pid);
+	if (process != NULL) {
+		/* kill all children */
+		for (PROCESS *child = process->child; child != NULL; child = child->next_sibling) {
+			sched_kill(child->id);
+		}
 
-    if (pid == current_pid) {
-        // current process has terminated
-        sched_yield();
-    }
+		/* close all files */
+		for (fd = 0; fd < MAX_PROCESS_LOCAL_FILES; fd++) {
+			file_close(fd);
+		}
+
+		process->state = PSTATE_TERMINATED;
+	} else {
+		success = 0;
+	}
+
+	if (pid == current_pid) {
+		// current process has terminated
+		sched_yield();
+	}
 
 
-    crit_exit();
-    return success;
+	crit_exit();
+	return success;
 }
 
 int sched_wait(PROCESS_ID pid) {
