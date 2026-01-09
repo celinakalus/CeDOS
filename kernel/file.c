@@ -53,7 +53,7 @@ struct file *get_process_local_file(int fd) {
 	PRINT_DBG("pid: %i\n", pid);
 	PROCESS *p = get_process(pid);
 
-	if (fd > MAX_PROCESS_LOCAL_FILES) {
+	if (fd < 0 || fd >= MAX_PROCESS_LOCAL_FILES) {
 		return NULL;
 	}
 
