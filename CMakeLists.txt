@@ -209,6 +209,7 @@ list(APPEND SHELL_APPS
 	cat
 	ce3d
 	init
+	lspci
 )
 
 list(APPEND TEST_APPS
