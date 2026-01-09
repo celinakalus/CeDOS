@@ -45,10 +45,6 @@ static int get_process_next_free(void) {
 int file_open(const char *pathname, int flags) {
 	int new_fd = get_process_next_free();
 
-	while (*pathname == '/') {
-		pathname++;
-	}
-
 	return file_openat(new_fd, pathname, flags);
 }
 

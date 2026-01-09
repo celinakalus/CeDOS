@@ -40,18 +40,13 @@ struct file_operations {
 static inline const char *next_path_fragment(const char *path, char *buffer, size_t *size) {
 	size_t pos = 0;
 
-	while (path[pos] != 0) {
-		if (pos == 0 && path[pos] == '/') {
-			/* skip slashes at the start */
-			path++;
-			continue;
-		} else if (path[pos] == '/' || path[pos] == '\0') {
-			break;
-		} else {
-			/* copy path fragment to buffer */
-			buffer[pos] = path[pos];
-			pos++;
-		}
+	while (path[0] == '/') {
+		path++;
+	}
+
+	while (path[pos] != 0 && path[pos] != '/') {
+		buffer[pos] = path[pos];
+		pos++;
 	}
 
 	buffer[pos] = '\0';
