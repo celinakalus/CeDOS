@@ -117,6 +117,12 @@ void process_exit(int retval) {
 	interrupt(0x30, res, 18, retval, 0, 0);
 }
 
+int sc_pipe(int pipefd[2]) {
+	volatile uint32_t res = 0;
+	interrupt(0x30, res, 19, pipefd, 0, 0);
+	return res;
+}
+
 int sc_dup(int oldfd) {
 	volatile uint32_t res = 0;
 	interrupt(0x30, res, 20, oldfd, 0, 0);

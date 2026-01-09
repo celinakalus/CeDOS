@@ -33,6 +33,7 @@ int sc_file_tell(int fd);
 
 int dir_next(int fd, int index, struct dirent *entry);
 
+int sc_pipe(int pipefd[2]);
 int sc_dup(int oldfd);
 int sc_dup2(int oldfd, int newfd);
 int sc_close(int fd);
