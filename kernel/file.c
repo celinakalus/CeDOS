@@ -121,8 +121,63 @@ int file_openat(int fd, const char *fname, int flags) {
 	if (handle == NULL) { return -1; }
 
 	set_process_local_file(fd, handle);
+	handle->refcnt = 1;
 
 	return fd;
+}
+
+int file_close(int fd)
+{
+	struct file *file = get_process_local_file(fd);
+
+	if (file == NULL) {
+		return -1;
+	}
+
+	file->refcnt--;
+
+	return 0;
+}
+
+int file_dup(int oldfd)
+{
+	file_t *oldfile;
+	int newfd;
+
+	oldfile = get_process_local_file(oldfd);
+
+	if (oldfile == NULL) {
+		return -1;
+	}
+
+	newfd = get_process_next_free();
+
+	if (newfd < 0) {
+		return -1;
+	}
+
+	set_process_local_file(newfd, oldfile);
+	oldfile->refcnt++;
+
+	return newfd;
+}
+
+int file_dup2(int oldfd, int newfd)
+{
+	file_t *oldfile;
+
+	oldfile = get_process_local_file(oldfd);
+
+	if (oldfile == NULL) {
+		return -1;
+	}
+
+	file_close(newfd);
+
+	set_process_local_file(newfd, oldfile);
+	oldfile->refcnt++;
+
+	return newfd;
 }
 
 ssize_t file_read(int fd, char *buffer, size_t size) {

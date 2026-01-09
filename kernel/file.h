@@ -24,6 +24,7 @@ struct file {
 	fpos_t pos;
 	size_t size;
 	uint32_t flags;
+	int refcnt;
 
 	struct list_node node;
 };
@@ -57,10 +58,13 @@ static inline const char *next_path_fragment(const char *path, char *buffer, siz
 int file_init();
 int file_open(const char *pathname, int flags);
 int file_openat(int fd, const char *fname, int flags);
+int file_close(int fd);
 ssize_t file_read(int fd, char *buffer, size_t size);
 ssize_t file_write(int fd, char *buffer, size_t size);
 int file_dir_next(int fd, int index, struct dirent *entry);
 off_t file_lseek(int fd, off_t offset, int whence);
 off_t file_tell(int fd);
+int file_dup(int oldfd);
+int file_dup2(int oldfd, int newfd);
 
 #endif
