@@ -103,6 +103,33 @@ static const char* path_rem_prefix(const char *path, const char *prefix) {
 	}
 }
 
+int file_pipe(int pipefd[2]) {
+	struct pipe_file *pipe = pipe_create();
+	struct file *read_end = &(pipe->read_end);
+	struct file *write_end = &(pipe->write_end);
+
+	pipefd[0] = get_process_next_free();
+
+	if (pipefd[0] < 0) {
+		return -1;
+	}
+
+	set_process_local_file(pipefd[0], read_end);
+
+	pipefd[1] = get_process_next_free();
+
+	if (pipefd[1] < 0) {
+		return -1;
+	}
+
+	set_process_local_file(pipefd[1], write_end);
+
+	list_append(&file_list, &(read_end->node));
+	list_append(&file_list, &(write_end->node));
+
+	return 0;
+}
+
 int file_openat(int fd, const char *fname, int flags) {
 
 	PRINT_DBG("Given fd: %i\n", fd);

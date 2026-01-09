@@ -3,9 +3,19 @@
 
 #include "file.h"
 
-ssize_t pipe_read(file_t *file, char *buffer, size_t size);
-ssize_t pipe_write(file_t *file, const char *buffer, size_t size);
+#define PIPE_BUFFER_SIZE 512
 
-extern file_operations_t pipe_fops;
+struct pipe_file {
+	struct file read_end;
+	struct file write_end;
+
+	int read_head;
+	int write_head;
+
+	uint8_t buffer[PIPE_BUFFER_SIZE];
+};
+
+struct pipe_file *pipe_create(void);
 
 #endif
+

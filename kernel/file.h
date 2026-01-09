@@ -62,6 +62,7 @@ ssize_t file_write(int fd, char *buffer, size_t size);
 int file_dir_next(int fd, int index, struct dirent *entry);
 off_t file_lseek(int fd, off_t offset, int whence);
 off_t file_tell(int fd);
+int file_pipe(int pipefd[2]);
 int file_dup(int oldfd);
 int file_dup2(int oldfd, int newfd);
 

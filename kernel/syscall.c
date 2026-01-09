@@ -30,6 +30,7 @@ void* SYSCALL_TABLE[] = {
 		[16] = time_now,
 		[17] = file_openat,
 		[18] = sched_exit,
+		[19] = file_pipe,
 		[20] = file_dup,
 		[21] = file_dup2,
 		[22] = file_close,
