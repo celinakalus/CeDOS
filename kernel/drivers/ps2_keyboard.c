@@ -22,6 +22,18 @@
 #define PS2_SUCCESS             0xFA
 #define PS2_FAILURE             0xFC
 
+#define PS2_PORTA_IE            (1 << 0)
+#define PS2_PORTB_IE            (1 << 1)
+
+#define PS2_OUTBUF_AVAIL        (1 << 0)
+#define PS2_INBUF_AVAIL         (1 << 1)
+
+#define PS2_PORTA_PIC_INT_NO    (1)
+#define PS2_PORTB_PIC_INT_NO    (12)
+
+/* bits 3 and 7 in the configuration byte must be 0 */
+#define PS2_CONFIG_MASK         ~((1 << 3) | (1 << 7))
+
 #define BUFFER_LENGTH           (128)
 
 #ifdef DEBUG
@@ -82,13 +94,24 @@ __attribute__((always_inline)) inline int buffer_empty(void) {
 
 __attribute__((interrupt)) void keyboard_int_handler(INTERRUPT_FRAME *frame) {
 	(void)frame;
-    while (inb(PS2_COMMAND) & 0x01) {
-        nop(); nop(); nop(); nop();
-        buffer_enqueue(inb(PS2_DATA));
-        nop(); nop(); nop(); nop();
-    }
+	while (inb(PS2_COMMAND) & PS2_OUTBUF_AVAIL) {
+		nop(); nop(); nop(); nop();
+		buffer_enqueue(inb(PS2_DATA));
+		nop(); nop(); nop(); nop();
+	}
 
-    pic1_eoi();
+	pic1_eoi();
+}
+
+__attribute__((interrupt)) void mouse_int_handler(INTERRUPT_FRAME *frame) {
+	(void)frame;
+	while (inb(PS2_COMMAND) & PS2_OUTBUF_AVAIL) {
+		nop(); nop(); nop(); nop();
+		(void)inb(PS2_DATA);
+		nop(); nop(); nop(); nop();
+	}
+
+	pic2_eoi();
 }
 
 int ps2_kb_init(void) {
@@ -108,14 +131,18 @@ int ps2_kb_init(void) {
 	uint8_t conf = inb(PS2_DATA);
 
 	// set keyboard configuration
-	conf = (conf | 0x01) & 0x75;
+	conf |= PS2_PORTA_IE | PS2_PORTB_IE;
+	conf &= PS2_CONFIG_MASK;
+
 	outb(PS2_WRTE_CONF, PS2_COMMAND);
 	nop(); nop(); nop(); nop();
 	outb(conf, PS2_DATA);
 
 	install_interrupt(PIC1_IRQ(0x01), keyboard_int_handler, 0x18, INT_GATE);
+	install_interrupt(PIC2_IRQ(0x04), mouse_int_handler, 0x18, INT_GATE);
 
-	pic_unmask_interrupt(0x01);
+	pic_unmask_interrupt(PS2_PORTA_PIC_INT_NO);
+	pic_unmask_interrupt(PS2_PORTB_PIC_INT_NO);
 
 	devfs_register_device(&tty_ps2_devfs, NULL);
 
