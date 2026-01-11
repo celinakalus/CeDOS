@@ -10,31 +10,80 @@
 char user_numeric[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
 char user_hex[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
+static FILE files[FOPEN_MAX] = { 0, };
+
+FILE *stdin = &files[0];
+FILE *stdout = &files[1];
+FILE *stderr = &files[2];
+
+static inline int is_file_invalid(FILE *file)
+{
+	return (file < files || file >= files + FOPEN_MAX);
+
+}
+
+void stdio_init(void)
+{
+	for (int i = 0; i < FOPEN_MAX; i++) {
+		if (i <= 2) {
+			files[i].fd = i;
+		} else {
+			files[i].fd = -1;
+		}
+	}
+}
+
 FILE* fopen(const char* filename, const char* mode) {
+	int fd;
+	FILE *file = NULL;
+
 	(void)mode;
-	int fd = sc_file_open(filename, 0);
+
+	for (int i = 0; i < FOPEN_MAX; i++) {
+		if (files[i].fd == -1) {
+			file = &files[i];
+			break;
+		}
+	}
+
+	fd = sc_file_open(filename, 0);
 
 	if (fd < 0) {
 		return NULL;
 	}
 
-	return (FILE*)fd;
+	file->fd = fd;
+
+	return file;
 }
 
 int fclose(FILE *stream)
 {
-	(void)stream;
+	if (is_file_invalid(stream)) {
+		return 0;
+	}
 
-	/* for now, does nothing */
+	sc_close(stream->fd);
+
+	stream->fd = -1;
+
 	return 0;
 }
 
 size_t fread(void* buffer, size_t size, size_t count, FILE* file) {
-	return sc_file_read((int)(file), buffer, size * count);
+	if (is_file_invalid(file)) {
+		return 0;
+	}
+
+	return sc_file_read(file->fd, buffer, size * count);
 }
 
 size_t fwrite(const void* buffer, size_t size, size_t count, FILE* file) {
-	return sc_file_write((int)(file), buffer, size * count);
+	if (is_file_invalid(file)) {
+		return 0;
+	}
+
+	return sc_file_write(file->fd, buffer, size * count);
 }
 
 int fputc(int character, FILE *stream) {
@@ -325,7 +374,7 @@ int printf(const char *fmt, ...) {
 }
 
 int fseek(FILE* file, long offset, int whence) {
-	off_t ret = sc_file_lseek((int)file, offset, whence);
+	off_t ret = sc_file_lseek(file->fd, offset, whence);
 
 	if (offset >= 0) {
 		return 0;
@@ -335,5 +384,5 @@ int fseek(FILE* file, long offset, int whence) {
 }
 
 long ftell(FILE* file) {
-    return sc_file_tell((int)file);
+	return sc_file_tell(file->fd);
 }

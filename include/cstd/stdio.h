@@ -4,11 +4,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct { int unused; } FILE;
+typedef struct {
+	int fd;
+} FILE;
 
-#define stdin (FILE*)(0)
-#define stdout (FILE*)(1)
-#define stderr (FILE*)(1)
+extern FILE *stdin;
+extern FILE *stdout;
+extern FILE *stderr;
 
 typedef uint32_t fpos_t;
 
@@ -17,6 +19,8 @@ typedef uint32_t fpos_t;
 #define SEEK_END 2
 
 #define EOF (-1)
+
+#define FOPEN_MAX (32)
 
 FILE* fopen(const char*, const char*);
 int fclose(FILE *);
