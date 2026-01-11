@@ -182,26 +182,28 @@ VIRT_ADDR map_first_free(PHYS_ADDR page_dir, VIRT_ADDR search_start, PHYS_ADDR p
 }
 
 PHYS_ADDR create_empty_page_dir(void) {
-    PHYS_ADDR page_dir_phys = get_free_page();
-    mount_page_dir(page_dir_phys);
-    PAGE_DIR_ENTRY *page_dir = (VIRT_ADDR)0xffffe000; //PAGE_MAPPED_ADDR(PAGE_ENTRY_COUNT - 1, PAGE_ENTRY_CPAGE_MAPPED_ADDR(PAGE_ENTRY_COUNT - 1, PAGE_ENTRY_COUNT - 2)OUNT - 2);
-    inv_all_pages();
+	PHYS_ADDR page_dir_phys = get_free_page();
+	mount_page_dir(page_dir_phys);
+	PAGE_DIR_ENTRY *page_dir = (VIRT_ADDR)0xffffe000; //PAGE_MAPPED_ADDR(PAGE_ENTRY_COUNT - 1, PAGE_ENTRY_CPAGE_MAPPED_ADDR(PAGE_ENTRY_COUNT - 1, PAGE_ENTRY_COUNT - 2)OUNT - 2);
+	inv_all_pages();
 
-    memset(page_dir, 0, PAGE_SIZE);
-    
-    // map to itself
-    page_dir[PAGE_ENTRY_COUNT - 1] = MAKE_PAGE_ENTRY(page_dir_phys, PAGE_TABLE_FLAGS);
-    
-    page_dir = PAGE_DIR_ALT_MAPPED_ADDR;
+	memset(page_dir, 0, PAGE_SIZE);
 
-    // identity map first 4MB
-    page_dir[0] = PAGE_DIR_MAPPED_ADDR[0];
+	// map to itself
+	page_dir[PAGE_ENTRY_COUNT - 1] = MAKE_PAGE_ENTRY(page_dir_phys, PAGE_TABLE_FLAGS);
 
-    // map kernel
-    page_dir[PAGE_DIR_INDEX(0xc0000000)] = PAGE_DIR_MAPPED_ADDR[PAGE_DIR_INDEX(0xc0000000)];
-    page_dir[PAGE_DIR_INDEX(0xc0400000)] = PAGE_DIR_MAPPED_ADDR[PAGE_DIR_INDEX(0xc0400000)];
+	page_dir = PAGE_DIR_ALT_MAPPED_ADDR;
 
-    return page_dir_phys;
+	// identity map first 4MB
+	page_dir[0] = PAGE_DIR_MAPPED_ADDR[0];
+
+	// map kernel
+	for (size_t i = PAGE_DIR_INDEX(0xc0000000); i < PAGE_DIR_INDEX(0xc1000000); i++) {
+		printk("pdir[%i] = %p\n", i, PAGE_DIR_MAPPED_ADDR[i]);
+		page_dir[i] = PAGE_DIR_MAPPED_ADDR[i];
+	}
+
+	return page_dir_phys;
 }
 
 #define PAGE_FAULT_FLAGS_PRESENT (1 << 0)
@@ -225,6 +227,22 @@ EXCEPTION(page_fault_isr, frame, error_code) {
 }
 
 int paging_init(void) {
-    install_interrupt(0x0e, page_fault_isr, 0x18, TRAP_GATE);
-    return 0;
+	PAGE_DIR_ENTRY *page_dir = PAGE_DIR_MAPPED_ADDR;
+    PAGE_TABLE_ENTRY* page_table;
+	void *page;
+
+	for (size_t i = PAGE_DIR_INDEX(0xc0400000); i < PAGE_DIR_INDEX(0xc1000000); i++) {
+		page = get_free_page();
+		printk("mapping pdir[%i] to %p\n", i, page);
+		page_dir[i] = MAKE_PAGE_ENTRY(page, PAGE_TABLE_FLAGS);
+		inv_all_pages();
+		page_table = PAGE_TABLE_MAPPED_ADDR(i);
+		memset(page_table, 0, PAGE_SIZE);
+	}
+
+	inv_all_pages();
+
+	install_interrupt(0x0e, page_fault_isr, 0x18, TRAP_GATE);
+
+	return 0;
 }
