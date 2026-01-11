@@ -62,7 +62,7 @@ int os_init(void) {
 	printk("done.\n");
 
 	printk("Initiallizing malloc...");
-	malloc_init((void*)(0xC0400000u), (void*)(0xC0800000u));
+	malloc_init((void*)(0xC0400000u), (void*)(0xC1000000u));
 	printk("done.\n");
 
 	printk("Initiallizing devfs...");
