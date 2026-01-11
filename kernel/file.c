@@ -164,6 +164,8 @@ int file_close(int fd)
 
 	file->refcnt--;
 
+	set_process_local_file(fd, NULL);
+
 	return 0;
 }
 
