@@ -31,6 +31,11 @@
 #define DEVICE_ID_BIT_MASK (0xFFFF0000)
 #define DEVICE_ID_BIT_SHIFT (16)
 
+#define STATUS_COMMAND_REGISTER (0x04)
+#define COMMAND_IO_SPACE_EN (1 << 0)
+#define COMMAND_MEM_SPACE_EN (1 << 1)
+#define COMMAND_INTERRUPT_DIS (1 << 10)
+
 #define CLASS_CODE_REGISTER (0x08)
 
 #define CLASS_CODE_BIT_MASK (0xFF000000)
@@ -38,6 +43,9 @@
 
 #define SUBCLASS_CODE_BIT_MASK (0x00FF0000)
 #define SUBCLASS_CODE_BIT_SHIFT (16)
+
+#define PROG_IF_BIT_MASK (0x0000FF00)
+#define PROG_IF_BIT_SHIFT (8)
 
 #define HEADER_TYPE_REGISTER (0x0C)
 
@@ -58,16 +66,52 @@
 #define BAR_MEM_SPACE_MASK (~0x0000000F)
 #define BAR_IO_SPACE_MASK (~0x00000003)
 
+#define BAR_KIND_BIT (1 << 0)
+#define BAR_KIND_SHIFT (0)
+
+#define BAR_MEM_TYPE_MASK (0x00000006)
+#define BAR_MEM_TYPE_SHIFT (1)
+
+#define BAR_MEM_TYPE_32 (0x00)
+#define BAR_MEM_TYPE_16 (0x01)
+#define BAR_MEM_TYPE_64 (0x02)
+#define BAR_MEM_TYPE_NA (0xFF)
+
+#define BAR_MEM_PREFETCHABLE_BIT (1 << 3)
+#define BAR_MEM_PREFETCHABLE_SHIFT (3)
+
 #define DEVFS_STR_SHORT (4)
 #define DEVFS_STR_LONG (6)
+#define DEVFS_STR_ADDR (10)
 
 struct pci_bus;
 
 struct pci_bar {
 	uint32_t addr;
+	size_t size;
 
-	struct devfs_device devfs;
+	uint8_t type;
+
+	enum {
+		BAR_MEM_SPACE = 0,
+		BAR_IO_SPACE = 1,
+	} bit0;
+
+	char addr_str[DEVFS_STR_ADDR];
+	char size_str[DEVFS_STR_ADDR];
+	char bit0_str[DEVFS_STR_SHORT];
+	char type_str[DEVFS_STR_SHORT];
+
+	struct devfs_static_device devfs_addr;
+	struct devfs_static_device devfs_size;
+	struct devfs_static_device devfs_bit0;
+	struct devfs_static_device devfs_type;
+	struct devfs_device devfs_mem;
+
+	struct devfs_node devfs;
 };
+
+const char *bar_names[] = { "bar0", "bar1", "bar2", "bar3", "bar4", "bar5" };
 
 struct pci_device {
 	uint16_t vendor_id;
@@ -78,6 +122,7 @@ struct pci_device {
 
 	uint8_t class_code;
 	uint8_t subclass_code;
+	uint8_t prog_if;
 
 	uint8_t header_type;
 
@@ -86,6 +131,8 @@ struct pci_device {
 
 	char class_str[DEVFS_STR_SHORT];
 	char subclass_str[DEVFS_STR_SHORT];
+	char progif_str[DEVFS_STR_SHORT];
+
 	char header_str[DEVFS_STR_SHORT];
 
 	struct pci_bar bar[NUM_BARS];
@@ -101,6 +148,8 @@ struct pci_device {
 
 	struct devfs_static_device devfs_class;
 	struct devfs_static_device devfs_subclass;
+	struct devfs_static_device devfs_progif;;
+
 	struct devfs_static_device devfs_header;
 };
 
@@ -145,7 +194,6 @@ static int pci_read_register(struct pci_device *dev, uint8_t reg, uint32_t *res)
 	return 0;
 }
 
-/*
 static int pci_write_register(struct pci_device *dev, uint8_t reg, uint32_t val)
 {
 	uint32_t config_addr = 0;
@@ -161,7 +209,6 @@ static int pci_write_register(struct pci_device *dev, uint8_t reg, uint32_t val)
 
 	return 0;
 }
-*/
 
 static char *pci_hexchr(char *outbuf, int value)
 {
@@ -201,6 +248,16 @@ static void pci_hexstr_u16n(char *outbuf, int value)
 	*(outbuf++) = '\0';
 }
 
+static void pci_hexstr_u32n(char *outbuf, int value)
+{
+	outbuf = pci_hexchr(outbuf, value >> 24);
+	outbuf = pci_hexchr(outbuf, value >> 16);
+	outbuf = pci_hexchr(outbuf, value >> 8);
+	outbuf = pci_hexchr(outbuf, value);
+	*(outbuf++) = '\n';
+	*(outbuf++) = '\0';
+}
+
 static struct pci_bus *pci_register_bus(int bus, struct pci_device *bridge)
 {
 	struct pci_bus *bus_p;
@@ -218,10 +275,48 @@ static struct pci_bus *pci_register_bus(int bus, struct pci_device *bridge)
 
 	return bus_p;
 }
+
+static int pci_configure_bar(struct pci_device *dev, int bar)
+{
+	struct pci_bar *bar_p = &(dev->bar[bar]);
+	uint32_t orig_content, size, mask;
+
+	pci_read_register(dev, BAR_REGISTER(bar), &orig_content);
+
+	bar_p->bit0 = (orig_content & BAR_KIND_BIT) ? BAR_IO_SPACE : BAR_MEM_SPACE;
+	bar_p->type = (orig_content & BAR_MEM_TYPE_MASK) >> BAR_MEM_TYPE_SHIFT;
+
+	mask = (bar_p->bit0 == BAR_MEM_SPACE)
+			? BAR_MEM_SPACE_MASK : BAR_IO_SPACE_MASK;
+
+	bar_p->addr = (orig_content & mask);
+
+	if (bar_p->bit0 == BAR_MEM_SPACE) {
+		bar_p->type = (orig_content & BAR_MEM_TYPE_MASK) >> BAR_MEM_TYPE_SHIFT;
+	} else {
+		bar_p->type = BAR_MEM_TYPE_NA;
+	}
+
+	pci_write_register(dev, BAR_REGISTER(bar), -1ul);
+
+	pci_read_register(dev, BAR_REGISTER(bar), &size);
+
+	pci_write_register(dev, BAR_REGISTER(bar), orig_content);
+
+	bar_p->size = ~(size & mask) + 1;
+
+	if (bar_p->addr > 0) {
+		printk("pci device %i:%i.%i bar %i addr %p size %p\n",
+				dev->bus->index, dev->port, dev->function, bar, bar_p->addr, bar_p->size);
+	}
+
+	return 0;
+}
+
 static struct pci_device *pci_register_device(int port, int func, struct pci_bus *bus)
 {
 	struct pci_device *dev_p;
-	uint32_t reg_value;
+	uint32_t reg_value, command;
 
 	struct pci_device dev = {
 		.bus = bus,
@@ -259,17 +354,30 @@ static struct pci_device *pci_register_device(int port, int func, struct pci_bus
 		(reg_value & CLASS_CODE_BIT_MASK) >> CLASS_CODE_BIT_SHIFT;
 	dev_p->subclass_code =
 		(reg_value & SUBCLASS_CODE_BIT_MASK) >> SUBCLASS_CODE_BIT_SHIFT;
+	dev_p->prog_if =
+		(reg_value & PROG_IF_BIT_MASK) >> PROG_IF_BIT_SHIFT;
 
 	pci_read_register(dev_p, HEADER_TYPE_REGISTER, &reg_value);
 
 	dev_p->header_type =
 		(reg_value & HEADER_TYPE_BIT_MASK) >> HEADER_TYPE_BIT_SHIFT;
 
+	pci_read_register(dev_p, STATUS_COMMAND_REGISTER, &reg_value);
+
+	/* disable memory access and interrupts while configuring BARs */
+	command = reg_value
+			& (~COMMAND_IO_SPACE_EN) & (~COMMAND_MEM_SPACE_EN);
+	command |= COMMAND_INTERRUPT_DIS;
+
+	pci_write_register(dev_p, STATUS_COMMAND_REGISTER, command);
+
 	if (dev_p->header_type == HEADER_TYPE_STANDARD) {
 		for (int i = 0; i < NUM_BARS; i++) {
-			pci_read_register(dev_p, BAR_REGISTER(i), &(dev_p->bar[i].addr));
+			pci_configure_bar(dev_p, i);
 		}
 	}
+
+	pci_write_register(dev_p, STATUS_COMMAND_REGISTER, reg_value);
 
 	list_append(&pci.devices, &(dev_p->node));
 
@@ -348,6 +456,8 @@ int pci_init(void)
 
 		pci_hexstr_u8n(dev_p->class_str, dev_p->class_code);
 		pci_hexstr_u8n(dev_p->subclass_str, dev_p->subclass_code);
+		pci_hexstr_u8n(dev_p->progif_str, dev_p->prog_if);
+
 		pci_hexstr_u8n(dev_p->header_str, dev_p->header_type);
 
 		pci_hexstr_u16n(dev_p->device_str, dev_p->device_id);
@@ -357,6 +467,9 @@ int pci_init(void)
 			= DEVFS_STATIC_DEVICE("class", dev_p->class_str);
 		dev_p->devfs_subclass
 			= DEVFS_STATIC_DEVICE("subclass", dev_p->subclass_str);
+		dev_p->devfs_progif
+			= DEVFS_STATIC_DEVICE("progif", dev_p->progif_str);
+
 		dev_p->devfs_header
 			= DEVFS_STATIC_DEVICE("header", dev_p->header_str);
 
@@ -369,32 +482,41 @@ int pci_init(void)
 
 		devfs_register_device(&(dev_p->devfs_class.device), &(dev_p->devfs));
 		devfs_register_device(&(dev_p->devfs_subclass.device), &(dev_p->devfs));
+		devfs_register_device(&(dev_p->devfs_progif.device), &(dev_p->devfs));
+
 		devfs_register_device(&(dev_p->devfs_header.device), &(dev_p->devfs));
 
 		devfs_register_device(&(dev_p->devfs_device.device), &(dev_p->devfs));
 		devfs_register_device(&(dev_p->devfs_vendor.device), &(dev_p->devfs));
-	}
 
-	printk("\nfound %i PCI devices:\n", num_devices);
+		for (int bar = 0; bar < NUM_BARS; bar++) {
+			struct pci_bar *bar_p = &(dev_p->bar[bar]);
 
-	struct pci_device *entry;
-	LIST_FOR_EACH_ENTRY(&pci.devices, struct pci_device, node, entry) {
-		printk(
-				"- bus:         %x\n"
-				"  port:        %x\n"
-				"  vendor id:   %x\n"
-				"  device id:   %x\n"
-				"  class:       %x\n"
-				"  subclass:    %x\n"
-				"  header type: %x\n",
-				entry->bus->index, entry->port,
-				entry->vendor_id, entry->device_id,
-				entry->class_code, entry->subclass_code,
-				entry->header_type);
-		if (entry->header_type == HEADER_TYPE_STANDARD) {
-			for (int i = 0; i < NUM_BARS; i++) {
-				printk("  - BAR %i:   %x\n", i, entry->bar[i].addr);
+			if (bar_p->addr == 0) {
+				continue;
 			}
+
+			strcpy(bar_p->devfs.name, bar_names[bar]);
+
+			pci_hexstr_u32n(bar_p->addr_str, bar_p->addr);
+			pci_hexstr_u32n(bar_p->size_str, bar_p->size);
+
+			pci_hexstr_u8n(bar_p->bit0_str, bar_p->bit0);
+			pci_hexstr_u8n(bar_p->type_str, bar_p->type);
+
+			bar_p->devfs_addr = DEVFS_STATIC_DEVICE("addr", bar_p->addr_str);
+			bar_p->devfs_size = DEVFS_STATIC_DEVICE("size", bar_p->size_str);
+
+			bar_p->devfs_bit0 = DEVFS_STATIC_DEVICE("bit0", bar_p->bit0_str);
+			bar_p->devfs_type = DEVFS_STATIC_DEVICE("type", bar_p->type_str);
+
+			devfs_create_node(&(bar_p->devfs), &(dev_p->devfs));
+
+			devfs_register_device(&(bar_p->devfs_addr.device), &(bar_p->devfs));
+			devfs_register_device(&(bar_p->devfs_size.device), &(bar_p->devfs));
+
+			devfs_register_device(&(bar_p->devfs_bit0.device), &(bar_p->devfs));
+			devfs_register_device(&(bar_p->devfs_type.device), &(bar_p->devfs));
 		}
 	}
 
