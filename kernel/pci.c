@@ -4,6 +4,9 @@
 #include <common/assembly.h>
 #include <common/list.h>
 #include <common/memory.h>
+#include "common/utils.h"
+
+#include "mm/paging.h"
 
 #include "core.h"
 #include "devfs.h"
@@ -84,7 +87,24 @@
 #define DEVFS_STR_LONG (6)
 #define DEVFS_STR_ADDR (10)
 
+static struct devfs_file *pci_devfs_open(struct devfs_device *);
+static ssize_t pci_devfs_write(struct devfs_file *, const void *, size_t);
+static ssize_t pci_devfs_read(struct devfs_file *, void *, size_t);
+static off_t pci_devfs_lseek(struct devfs_file *, off_t, int);
+static off_t pci_devfs_tell(struct devfs_file *);
+
+typedef int (*pci_write)(const void *, off_t, size_t);
+
+static struct devfs_ops pci_devfs_ops = {
+		.open = pci_devfs_open,
+		.read = pci_devfs_read,
+		.write = pci_devfs_write,
+		.lseek = pci_devfs_lseek,
+		.tell = pci_devfs_tell,
+	};
+
 struct pci_bus;
+struct pci_device;
 
 struct pci_bar {
 	uint32_t addr;
@@ -96,6 +116,8 @@ struct pci_bar {
 		BAR_MEM_SPACE = 0,
 		BAR_IO_SPACE = 1,
 	} bit0;
+
+	struct pci_device *dev;
 
 	char addr_str[DEVFS_STR_ADDR];
 	char size_str[DEVFS_STR_ADDR];
@@ -175,6 +197,15 @@ struct pci {
 	.devfs = {
 		.name = "pci",
 	},
+};
+
+struct pci_devfs_file {
+	struct devfs_file file;
+
+	struct pci_bar *bar;
+
+	size_t off;
+	void *mapped;
 };
 
 static int pci_read_register(struct pci_device *dev, uint8_t reg, uint32_t *res)
@@ -281,6 +312,8 @@ static int pci_configure_bar(struct pci_device *dev, int bar)
 	struct pci_bar *bar_p = &(dev->bar[bar]);
 	uint32_t orig_content, size, mask;
 
+	bar_p->dev = dev;
+
 	pci_read_register(dev, BAR_REGISTER(bar), &orig_content);
 
 	bar_p->bit0 = (orig_content & BAR_KIND_BIT) ? BAR_IO_SPACE : BAR_MEM_SPACE;
@@ -311,6 +344,55 @@ static int pci_configure_bar(struct pci_device *dev, int bar)
 	}
 
 	return 0;
+}
+
+static struct devfs_file *pci_devfs_open(struct devfs_device *dev)
+{
+	struct pci_bar *bar = containerof(dev, struct pci_bar, devfs_mem);
+	struct pci_devfs_file *file
+			= malloc(sizeof(struct pci_devfs_file));
+
+	file->bar = bar;
+	file->mapped = (void*)(0x80000000);
+
+	map_range_to_this(file->mapped, (PHYS_ADDR)bar->addr, bar->size / PAGE_SIZE,
+			PD_FLAG_PRESENT | PD_FLAG_CACHE_DIS | PD_FLAG_WRITETHROUGH);
+
+	return &(file->file);
+}
+
+static ssize_t pci_devfs_write(struct devfs_file *, const void *, size_t)
+{
+	return 0;
+}
+
+static ssize_t pci_devfs_read(struct devfs_file *file, void *dest, size_t size)
+{
+	struct pci_devfs_file *pfile
+			= containerof(file, struct pci_devfs_file, file);
+
+	if (pfile->off + size > pfile->bar->size) {
+		size = pfile->bar->size - pfile->off;
+	}
+
+	memcpy(dest, pfile->mapped + pfile->off, size);
+
+	pfile->off += size;
+
+	return size;
+}
+
+static off_t pci_devfs_lseek(struct devfs_file *, off_t, int)
+{
+	return 0;
+}
+
+static off_t pci_devfs_tell(struct devfs_file *file)
+{
+	struct pci_devfs_file *pfile
+			= containerof(file, struct pci_devfs_file, file);
+
+	return pfile->off;
 }
 
 static struct pci_device *pci_register_device(int port, int func, struct pci_bus *bus)
@@ -510,6 +592,11 @@ int pci_init(void)
 			bar_p->devfs_bit0 = DEVFS_STATIC_DEVICE("bit0", bar_p->bit0_str);
 			bar_p->devfs_type = DEVFS_STATIC_DEVICE("type", bar_p->type_str);
 
+			bar_p->devfs_mem = (struct devfs_device) {
+					.name = "mem",
+					.ops = &pci_devfs_ops,
+				};
+
 			devfs_create_node(&(bar_p->devfs), &(dev_p->devfs));
 
 			devfs_register_device(&(bar_p->devfs_addr.device), &(bar_p->devfs));
@@ -517,6 +604,8 @@ int pci_init(void)
 
 			devfs_register_device(&(bar_p->devfs_bit0.device), &(bar_p->devfs));
 			devfs_register_device(&(bar_p->devfs_type.device), &(bar_p->devfs));
+
+			devfs_register_device(&(bar_p->devfs_mem), &(bar_p->devfs));
 		}
 	}
 
