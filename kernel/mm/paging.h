@@ -14,6 +14,14 @@
 //! Size of a single page or page table/directory.
 #define PAGE_SIZE (uint32_t)(1 << 12)
 
+#define PD_FLAG_PRESENT (1 << 0)
+#define PD_FLAG_READWRITE (1 << 1)
+#define PD_FLAG_USER (1 << 2)
+#define PD_FLAG_WRITETHROUGH (1 << 3)
+#define PD_FLAG_CACHE_DIS (1 << 4)
+#define PD_FLAG_ACCESSED (1 << 5)
+#define PD_FLAG_DIRTY (1 << 6)
+
 typedef void* PHYS_ADDR;
 typedef void* VIRT_ADDR;
 
@@ -64,6 +72,7 @@ size_t copy_to_pdir(VIRT_ADDR src, size_t length, PHYS_ADDR pdir, VIRT_ADDR dest
  * \return 1 on success, 0 on failure
  */
 int map_range_to(PHYS_ADDR page_dir, VIRT_ADDR dest, PHYS_ADDR src, uint32_t page_count, uint32_t flags);
+int map_range_to_this(VIRT_ADDR dest, PHYS_ADDR src, uint32_t page_count, uint32_t flags);
 
 /*!
  * Uses a free page to generate a new page directory which maps its last entry to itself.

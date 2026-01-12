@@ -164,6 +164,25 @@ int map_range_to(PHYS_ADDR page_dir, VIRT_ADDR dest, PHYS_ADDR src, uint32_t pag
     return 1;
 }
 
+int map_range_to_this(VIRT_ADDR dest, PHYS_ADDR src, uint32_t page_count, uint32_t flags)
+{
+	for (uint32_t i = 0; i < page_count; i++) {
+		uint32_t dir_index = PAGE_DIR_INDEX(dest + i * PAGE_SIZE);
+		uint32_t table_index = PAGE_TABLE_INDEX(dest + i * PAGE_SIZE);
+
+		if (!is_addr_available(dir_index, table_index)) { return 0; }
+	}
+
+	for (uint32_t i = 0; i < page_count; i++) {
+		uint32_t dir_index = PAGE_DIR_INDEX(dest + i * PAGE_SIZE);
+		uint32_t table_index = PAGE_TABLE_INDEX(dest + i * PAGE_SIZE);
+
+		map_page_to_this(src + i * PAGE_SIZE, dir_index, table_index, flags);
+	}
+
+	return 1;
+}
+
 VIRT_ADDR map_first_free(PHYS_ADDR page_dir, VIRT_ADDR search_start, PHYS_ADDR page, uint32_t flags) {
     mount_page_dir(page_dir);
     uint32_t table_start_i = PAGE_TABLE_INDEX(search_start);
