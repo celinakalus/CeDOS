@@ -4,6 +4,7 @@
 #include <common/assembly.h>
 #include <common/list.h>
 #include <common/memory.h>
+#include <stdlib.h>
 #include "common/utils.h"
 
 #include "mm/paging.h"
@@ -69,6 +70,8 @@
 #define BAR_MEM_SPACE_MASK (~0x0000000F)
 #define BAR_IO_SPACE_MASK (~0x00000003)
 
+#define BAR_IO_SPACE_SIZE_MASK (0xFFFF)
+
 #define BAR_KIND_BIT (1 << 0)
 #define BAR_KIND_SHIFT (0)
 
@@ -81,7 +84,6 @@
 #define BAR_MEM_TYPE_NA (0xFF)
 
 #define BAR_MEM_PREFETCHABLE_BIT (1 << 3)
-#define BAR_MEM_PREFETCHABLE_SHIFT (3)
 
 #define DEVFS_STR_SHORT (4)
 #define DEVFS_STR_LONG (6)
@@ -111,6 +113,7 @@ struct pci_bar {
 	size_t size;
 
 	uint8_t type;
+	int prefetchable;
 
 	enum {
 		BAR_MEM_SPACE = 0,
@@ -318,6 +321,7 @@ static int pci_configure_bar(struct pci_device *dev, int bar)
 
 	bar_p->bit0 = (orig_content & BAR_KIND_BIT) ? BAR_IO_SPACE : BAR_MEM_SPACE;
 	bar_p->type = (orig_content & BAR_MEM_TYPE_MASK) >> BAR_MEM_TYPE_SHIFT;
+	bar_p->prefetchable = ((orig_content & BAR_MEM_PREFETCHABLE_BIT) != 0);
 
 	mask = (bar_p->bit0 == BAR_MEM_SPACE)
 			? BAR_MEM_SPACE_MASK : BAR_IO_SPACE_MASK;
@@ -338,6 +342,10 @@ static int pci_configure_bar(struct pci_device *dev, int bar)
 
 	bar_p->size = ~(size & mask) + 1;
 
+	if (bar_p->bit0 == BAR_IO_SPACE) {
+		bar_p->size &= BAR_IO_SPACE_SIZE_MASK;
+	}
+
 	if (bar_p->addr > 0) {
 		printk("pci device %i:%i.%i bar %i addr %p size %p\n",
 				dev->bus->index, dev->port, dev->function, bar, bar_p->addr, bar_p->size);
@@ -351,19 +359,37 @@ static struct devfs_file *pci_devfs_open(struct devfs_device *dev)
 	struct pci_bar *bar = containerof(dev, struct pci_bar, devfs_mem);
 	struct pci_devfs_file *file
 			= malloc(sizeof(struct pci_devfs_file));
+	uint32_t flags = PD_FLAG_PRESENT;
 
 	file->bar = bar;
 	file->mapped = (void*)(0x80000000);
 
+	if (bar->prefetchable != 0) {
+		flags |= PD_FLAG_WRITETHROUGH;
+	} else {
+		flags |= PD_FLAG_CACHE_DIS;
+	}
+
 	map_range_to_this(file->mapped, (PHYS_ADDR)bar->addr, bar->size / PAGE_SIZE,
-			PD_FLAG_PRESENT | PD_FLAG_CACHE_DIS | PD_FLAG_WRITETHROUGH);
+			flags);
 
 	return &(file->file);
 }
 
-static ssize_t pci_devfs_write(struct devfs_file *, const void *, size_t)
+static ssize_t pci_devfs_write(struct devfs_file *file, const void *src, size_t size)
 {
-	return 0;
+	struct pci_devfs_file *pfile
+			= containerof(file, struct pci_devfs_file, file);
+
+	if (pfile->off + size > pfile->bar->size) {
+		size = pfile->bar->size - pfile->off;
+	}
+
+	memcpy(pfile->mapped + pfile->off, src, size);
+
+	pfile->off += size;
+
+	return size;
 }
 
 static ssize_t pci_devfs_read(struct devfs_file *file, void *dest, size_t size)
@@ -382,9 +408,33 @@ static ssize_t pci_devfs_read(struct devfs_file *file, void *dest, size_t size)
 	return size;
 }
 
-static off_t pci_devfs_lseek(struct devfs_file *, off_t, int)
+static off_t pci_devfs_lseek(struct devfs_file *file, off_t off, int whence)
 {
-	return 0;
+	struct pci_devfs_file *pfile
+			= containerof(file, struct pci_devfs_file, file);
+	off_t newoff;
+
+	switch (whence) {
+		case SEEK_SET:
+			newoff = off;
+			break;
+		case SEEK_END:
+			newoff = pfile->bar->size + off;
+			break;
+		case SEEK_CUR:
+			newoff = pfile->off + off;
+			break;
+		default:
+			return -1;
+	}
+
+	if (newoff < 0) {
+		newoff = 0;
+	} else if ((size_t)newoff > pfile->bar->size) {
+		newoff = pfile->bar->size;
+	}
+
+	return (pfile->off = newoff);
 }
 
 static off_t pci_devfs_tell(struct devfs_file *file)
