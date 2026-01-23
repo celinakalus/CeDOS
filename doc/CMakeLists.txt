@@ -1,0 +1,17 @@
+find_package(Doxygen)
+
+if (DOXYGEN_FOUND)
+	set(CEDOS_ROOT $ENV{CEDOS_ROOT})
+
+	set(DOXYGEN_IN ${CMAKE_CURRENT_SOURCE_DIR}/doxygen.in)
+	set(DOXYGEN_OUT ${CMAKE_CURRENT_BINARY_DIR}/doxygen.cfg)
+
+	set(LAYOUT_FILE ${CMAKE_CURRENT_SOURCE_DIR}/layout.xml)
+
+	configure_file(${DOXYGEN_IN} ${DOXYGEN_OUT})
+
+	add_custom_target(cedos-doc ALL
+		COMMAND ${DOXYGEN_EXECUTABLE} ${DOXYGEN_OUT}
+		WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+		VERBATIM)
+endif()

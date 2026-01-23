@@ -102,6 +102,8 @@ function(cedos_include_std target)
 	)
 endfunction()
 
+add_subdirectory(doc)
+
 execute_process(
 	COMMAND git describe --abbrev=6 --dirty --always --tags
 	WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
