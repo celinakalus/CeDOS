@@ -14,7 +14,7 @@
 					ninja
 					genimage
 					qemu
-					mdbook
+					doxygen
 					dosfstools
 					mtools
 					gdb
