@@ -30,7 +30,7 @@ int memcmp(const void *, const void *, size_t);
 void *memset (void *ptr, int value, size_t num);
 
 unsigned int strlen(const char *);
-char *strcpy(char *, const char *);
+char *strcpy(char *restrict, const char *restrict);
 int strcmp(const char *, const char *);
 int sstrcmp(const char *, const char *);
 int strncmp(size_t, const char *, const char *);
