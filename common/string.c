@@ -125,6 +125,14 @@ int strcmp(const char *str1, const char *str2)
 	return strncmp(SIZE_MAX, str1, str2);
 }
 
+/**
+ * Finds the last occurence of a character in a string.
+ *
+ * @param s String to search
+ * @param c Character to be searched
+ *
+ * @return Pointer to the matched character or NULL if no match was found.
+ */
 char *strchr(const char *str, int character)
 {
 	char *p = (char *)str;
