@@ -35,6 +35,9 @@ int strcmp(const char *, const char *);
 int sstrcmp(const char *, const char *);
 int strncmp(size_t, const char *, const char *);
 char *strchr (const char *, int);
+char *strrchr(const char *, int);
+char *strpbrk(const char *, const char *);
+char *strcat(char *restrict, const char *restrict);
 size_t strlstrip(char *, const char *, size_t);
 size_t strrstrip(char *, const char *, size_t);
 

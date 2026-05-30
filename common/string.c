@@ -2,6 +2,8 @@
 #include <string.h>
 #include <errno.h>
 
+#include <common/bitfield.h>
+
 /**
  * Copies data from one memory location to another.
  *
@@ -145,6 +147,62 @@ char *strchr(const char *str, int character)
 }
 
 /**
+ * Finds the last occurence of a character in a string.
+ *
+ * @param s String to search
+ * @param c Character to be searched
+ *
+ * @return Pointer to the matched character or NULL if no match was found.
+ */
+char *strrchr(const char *s, int c)
+{
+	char *p = (char *)s;
+
+	while (*p != 0) {
+		p++;
+	}
+
+	while (--p > s) {
+		if (*p == c) {
+			return p;
+		}
+	}
+
+	return NULL;
+}
+
+/**
+ * Search a string for any occurence of a character from a set
+ *
+ * @param s The string to be searched
+ * @param accept Set of accepted characters
+ *
+ * @return Pointer to the first occurence of any character in @p accept in @p s,
+ * or NULL if no such occurence exists.
+ */
+char *strpbrk(const char *s, const char *accept)
+{
+	uint8_t bitfield[256 >> 3]; /* assumes char is 8 bits */
+	char *p = (char *)s;
+
+	while (*accept != 0) {
+		bitfield_set(bitfield, sizeof(bitfield), (int)(*accept), 1);
+
+		accept++;
+	}
+
+	while (*p != 0) {
+		if (bitfield_get(bitfield, sizeof(bitfield), (int)(*p)) != 0) {
+			return p;
+		}
+
+		p++;
+	}
+
+	return NULL;
+}
+
+/**
  * Creates a copy of the string @p src into buffer @p dest with whitespace
  * stripped from the left side. Truncates the string if the buffer is too small.
  *
@@ -241,4 +299,29 @@ char *strerror(int error)
 	}
 
 	return lut[error];
+}
+
+/**
+ * Concatenate two strings by copying one to the end of the other.
+ *
+ * @param dst Pointer to the first string and destination buffer.
+ * @param src Pointer to the string to be appended to the first.
+ *
+ * @return @p dst
+ */
+char *strcat(char *restrict dst, const char *restrict src)
+{
+	char *str = dst;
+
+	while (*str != 0) {
+		str++;
+	}
+
+	while (*src != 0) {
+		*(str++) = *(src++);
+	}
+
+	*str = 0;
+
+	return dst;
 }
