@@ -1,6 +1,7 @@
 OUTPUT_ARCH(i386)
 
 PAGE_SIZE = 1 << 12;
+SECTOR_SIZE = 1 << 9;
 
 PART_TABLE_START = 0x00007DBE;
 
@@ -27,6 +28,8 @@ SECTIONS
     */*(.text)
     */*(.rodata*)
     */*(.data)
+
+    STAGE2_SECT_END = ALIGN(SECTOR_SIZE);
   } >STAGE2_VMA
 
   STAGE2_NOLOAD :
@@ -46,3 +49,5 @@ SECTIONS
     */*(.bss)
   } >BOOT_DATA
 }
+
+STAGE2_NUM_SECT = (STAGE2_SECT_END - ADDR(STAGE2)) / SECTOR_SIZE;
