@@ -1,11 +1,16 @@
+#!/usr/bin/env python3
+
 import png
 import sys
 import getopt
 
+EXIT_SUCCESS = 0
+EXIT_FAILURE = 1
+
 def main(args):
     width = 128
-    infile = ""
-    outfile = ""
+    infile = None
+    outfile = None
 
     opts, args = getopt.getopt(args, "i:w:o:")
     for opt, arg in opts:
@@ -18,10 +23,14 @@ def main(args):
         else:
             print("ERROR: wrong argument format")
             return
-    
-    print(width)
-    print(infile)
-    print(outfile)
+
+    if infile is None:
+        print("Input binary not given (use -i).")
+        return EXIT_FAILURE
+
+    if outfile is None:
+        print("Output image path not given (use -o).")
+        return EXIT_FAILURE
 
     with open(infile, mode="rb") as f:
         bin_data = f.read()
