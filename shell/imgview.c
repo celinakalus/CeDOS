@@ -35,7 +35,7 @@ int main(char *args) {
 		return -1;
 	}
 
-	ret = vga_draw_imgbuf(&ctx, &imgbuf);
+	ret = vga_draw_imgbuf(&ctx, &imgbuf, NULL, NULL);
 
 	if (ret < 0) {
 		printf("Could not draw imgbuf: %i\n", ret);

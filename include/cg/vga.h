@@ -40,6 +40,6 @@ int vga_exit(struct vga_context *ctx);
 int vga_swap(struct vga_context *ctx);
 int vga_clear(struct vga_context *ctx, char color);
 int vga_fill_rect(struct vga_context *ctx, const struct rect *r, char color);
-int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf);
+int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf, const struct rect *src, const struct rect *dst);
 
 #endif

@@ -37,12 +37,20 @@ int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf
 	return 0;
 }
 
-int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
+int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf, const struct rect *src, const struct rect *dst)
 {
 	const struct rect imgrect = rect_from_size(&imgbuf->size);
+	const struct rect *s = (src != NULL ? src : &imgrect);
+	const struct rect *d = (dst != NULL ? dst : &imgrect);
 
-	VGA_ITERATE_RECT(ctx, &imgrect, x, y) {
-		char color = imgbuf_sample(imgbuf, x, y);
+	VGA_ITERATE_RECT(ctx, d, x, y) {
+		const int32_t dstx = (x - d->x) * (int32_t)(s->width);
+		const int32_t dsty = (y - d->y) * (int32_t)(s->height);
+
+		const int32_t srcx = (dstx / (int32_t)d->width) + s->x;
+		const int32_t srcy = (dsty / (int32_t)d->height) + s->y;
+
+		char color = imgbuf_sample(imgbuf, srcx, srcy);
 		(void)vga_set(ctx, x, y, color);
 	}
 
