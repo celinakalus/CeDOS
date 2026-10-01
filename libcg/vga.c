@@ -19,6 +19,11 @@
 		y = tmp; \
 	} while (0)
 
+#define VGA_ITERATE_RECT(ctx, r, varx, vary) \
+	const struct rect isect = rect_intersect((r), &((ctx)->screen)); \
+	for (uint32_t vary = isect.y; vary < isect.y + isect.height; vary++) \
+	for (uint32_t varx = isect.x; varx < isect.x + isect.width;  varx++)
+
 int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 {
 	for (size_t i = 0; i < imgbuf->num_colors; i++) {
@@ -34,11 +39,11 @@ int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf
 
 int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 {
-	for (uint32_t y = 0; y < MIN2(imgbuf->size.height, ctx->screen.height); y++) {
-		for (uint32_t x = 0; x < MIN2(imgbuf->size.width, ctx->screen.width); x++) {
-			char color = imgbuf_sample(imgbuf, x, y);
-			(void)vga_set(ctx, x, y, color);
-		}
+	const struct rect imgrect = rect_from_size(&imgbuf->size);
+
+	VGA_ITERATE_RECT(ctx, &imgrect, x, y) {
+		char color = imgbuf_sample(imgbuf, x, y);
+		(void)vga_set(ctx, x, y, color);
 	}
 
 	return 0;
@@ -46,13 +51,8 @@ int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 
 int vga_fill_rect(struct vga_context *ctx, const struct rect *r, char color)
 {
-	const int xr = r->x + r->width;
-	const int yr = r->y + r->height;
-
-	for (uint32_t y = r->y; y < MIN2(yr, ctx->screen.height); y++) {
-		for (uint32_t x = r->x; x < MIN2(xr, ctx->screen.height); x++) {
-			(void)vga_set(ctx, x, y, color);
-		}
+	VGA_ITERATE_RECT(ctx, r, x, y) {
+		(void)vga_set(ctx, x, y, color);
 	}
 
 	return 0;
