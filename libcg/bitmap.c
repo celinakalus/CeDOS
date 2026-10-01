@@ -4,9 +4,7 @@
 #include <string.h>
 
 #include <cg/bitmap.h>
-
-#define MAX(x, y) (x > y ? x : y)
-#define MIN(x, y) (x < y ? x : y)
+#include <cg/util.h>
 
 typedef struct __attribute__((packed)) {
 	uint16_t signature;
@@ -51,7 +49,7 @@ struct bitmap_buffer {
 
 static inline void imgbuf_newline(struct bitmap_buffer* imgobj) {
 	imgobj->x = 0;
-	imgobj->y = MIN(imgobj->y + 1, imgobj->height - 1);
+	imgobj->y = MIN2(imgobj->y + 1, imgobj->height - 1);
 }
 
 static inline void imgbuf_write_single(struct bitmap_buffer* imgobj, uint8_t value) {

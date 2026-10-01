@@ -6,6 +6,7 @@
 #include <cedos/file.h>
 
 #include <cg/imgbuf.h>
+#include <cg/util.h>
 #include <cg/vga.h>
 
 #define VGA_MODE_13_WIDTH 320
@@ -16,9 +17,6 @@
 		x = y; \
 		y = tmp; \
 	} while (0)
-
-#define MAX(x, y) (x > y ? x : y)
-#define MIN(x, y) (x < y ? x : y)
 
 int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 {
@@ -35,8 +33,8 @@ int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf
 
 int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 {
-	for (int y = 0; y < MIN(imgbuf->height, ctx->screen_height); y++) {
-		for (int x = 0; x < MIN(imgbuf->width, ctx->screen_width); x++) {
+	for (int y = 0; y < MIN2(imgbuf->height, ctx->screen_height); y++) {
+		for (int x = 0; x < MIN2(imgbuf->width, ctx->screen_width); x++) {
 			char color = imgbuf_sample(imgbuf, x, y);
 			(void)vga_set(ctx, x, y, color);
 		}

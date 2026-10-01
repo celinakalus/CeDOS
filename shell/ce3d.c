@@ -7,16 +7,8 @@
 
 #include <cg/vect.h>
 #include <cg/mat.h>
+#include <cg/util.h>
 #include <cg/vga.h>
-
-#define MAX2(x, y) ((x) > (y) ? (x) : (y))
-#define MIN2(x, y) ((x) < (y) ? (x) : (y))
-
-#define MAX3(x, y, z) (MAX2(x, MAX2(y, z)))
-#define MIN3(x, y, z) (MIN2(x, MIN2(y, z)))
-
-#define MAX4(x, y, z, w) (MAX2(MAX2(x, y), MAX2(z, w)))
-#define MIN4(x, y, z, w) (MIN2(MIN2(x, y), MIN2(z, w)))
 
 void vect2_print(const char *name, const struct vector *v) {
 	printf("%s: %i, %i\n", name, (int)(v->x), (int)(v->y));
