@@ -203,8 +203,8 @@ int bmp_load_file(const char *filename, struct image_buffer *imgbuf) {
 
 	imgbuf->buffer = buffer;
 	imgbuf->palette = palette;
-	imgbuf->width = width;
-	imgbuf->height = height;
+	imgbuf->size.width = width;
+	imgbuf->size.height = height;
 	imgbuf->num_colors = dib_header.num_colors_in_palette;
 
 	return 0;

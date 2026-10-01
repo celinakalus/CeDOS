@@ -34,8 +34,8 @@ int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf
 
 int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 {
-	for (uint32_t y = 0; y < MIN2(imgbuf->height, ctx->screen.height); y++) {
-		for (uint32_t x = 0; x < MIN2(imgbuf->width, ctx->screen.width); x++) {
+	for (uint32_t y = 0; y < MIN2(imgbuf->size.height, ctx->screen.height); y++) {
+		for (uint32_t x = 0; x < MIN2(imgbuf->size.width, ctx->screen.width); x++) {
 			char color = imgbuf_sample(imgbuf, x, y);
 			(void)vga_set(ctx, x, y, color);
 		}
