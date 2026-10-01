@@ -2,14 +2,14 @@
 #define INCLUDE_CG_VGA_H
 
 #include <cg/imgbuf.h>
+#include <cg/rect.h>
 
 #define VGA_MODE_02 0x02
 #define VGA_MODE_13 0x13
 
 struct vga_context {
 	int mode;
-	int screen_width;
-	int screen_height;
+	struct rect screen;
 	size_t buflen;
 	size_t pallen;
 	int framebuf_fd;
@@ -23,10 +23,10 @@ struct vga_context {
 
 static inline int vga_set(struct vga_context *ctx, int x, int y, char color)
 {
-	if (x < 0 || x >= ctx->screen_width || y < 0 || y >= ctx->screen_height) {
+	if (x < 0 || x >= ctx->screen.width || y < 0 || y >= ctx->screen.height) {
 		return -1;
 	} else {
-		int g_i = (ctx->screen_height - 1 - y) * ctx->screen_width + x;
+		int g_i = (ctx->screen.height - 1 - y) * ctx->screen.width + x;
 
 		ctx->back[g_i] = color;
 
@@ -39,6 +39,7 @@ int vga_enter(struct vga_context *ctx, int mode);
 int vga_exit(struct vga_context *ctx);
 int vga_swap(struct vga_context *ctx);
 int vga_clear(struct vga_context *ctx, char color);
+int vga_fill_rect(struct vga_context *ctx, const struct rect *r, char color);
 int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf);
 
 #endif

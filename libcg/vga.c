@@ -6,6 +6,7 @@
 #include <cedos/file.h>
 
 #include <cg/imgbuf.h>
+#include <cg/rect.h>
 #include <cg/util.h>
 #include <cg/vga.h>
 
@@ -33,9 +34,23 @@ int vga_palette_from_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf
 
 int vga_draw_imgbuf(struct vga_context *ctx, struct image_buffer *imgbuf)
 {
-	for (int y = 0; y < MIN2(imgbuf->height, ctx->screen_height); y++) {
-		for (int x = 0; x < MIN2(imgbuf->width, ctx->screen_width); x++) {
+	for (uint32_t y = 0; y < MIN2(imgbuf->height, ctx->screen.height); y++) {
+		for (uint32_t x = 0; x < MIN2(imgbuf->width, ctx->screen.width); x++) {
 			char color = imgbuf_sample(imgbuf, x, y);
+			(void)vga_set(ctx, x, y, color);
+		}
+	}
+
+	return 0;
+}
+
+int vga_fill_rect(struct vga_context *ctx, const struct rect *r, char color)
+{
+	const int xr = r->x + r->width;
+	const int yr = r->y + r->height;
+
+	for (uint32_t y = r->y; y < MIN2(yr, ctx->screen.height); y++) {
+		for (uint32_t x = r->x; x < MIN2(xr, ctx->screen.height); x++) {
 			(void)vga_set(ctx, x, y, color);
 		}
 	}
@@ -49,8 +64,12 @@ int vga_enter(struct vga_context *ctx, int mode)
 
 	switch (mode) {
 		case VGA_MODE_13:
-			ctx->screen_width = VGA_MODE_13_WIDTH;
-			ctx->screen_height = VGA_MODE_13_HEIGHT;
+			ctx->screen = (struct rect) {
+				.x      = 0,
+				.y      = 0,
+				.width  = VGA_MODE_13_WIDTH,
+				.height = VGA_MODE_13_HEIGHT
+			};
 			ctx->buflen = VGA_MODE_13_WIDTH * VGA_MODE_13_HEIGHT;
 			ctx->pallen = 256 * 3;
 			break;

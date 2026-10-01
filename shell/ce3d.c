@@ -8,6 +8,7 @@
 #include <cg/vect.h>
 #include <cg/mat.h>
 #include <cg/util.h>
+#include <cg/rect.h>
 #include <cg/vga.h>
 
 void vect2_print(const char *name, const struct vector *v) {
@@ -38,8 +39,8 @@ void raster_tri(struct vga_context *ctx, const struct vector *v1, const struct v
 		return;
 	}
 
-	int min_x = MIN4(v1->x, v2->x, v3->x, ctx->screen_width);
-	int min_y = MIN4(v1->y, v2->y, v3->y, ctx->screen_height);
+	int min_x = MIN4(v1->x, v2->x, v3->x, ctx->screen.width);
+	int min_y = MIN4(v1->y, v2->y, v3->y, ctx->screen.height);
 
 	int max_x = MAX4(v1->x, v2->x, v3->x, 0);
 	int max_y = MAX4(v1->y, v2->y, v3->y, 0);
